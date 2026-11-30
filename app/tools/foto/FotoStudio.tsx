@@ -18,7 +18,8 @@ export default function FotoStudio() {
   const [maxHeight, setMaxHeight] = useState(1600);
   const [keepRatio, setKeepRatio] = useState(true);
   const [result, setResult] = useState<Blob | null>(null);
-  const [sourceDimensions, setSourceDimensions] = useState<{ width: number; height: number } | null>(null);\n  const [outputDimensions, setOutputDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [sourceDimensions, setSourceDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [outputDimensions, setOutputDimensions] = useState<{ width: number; height: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sourceUrl = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
@@ -72,7 +73,7 @@ export default function FotoStudio() {
     if (!result || !file) return;
     const extension = format === "image/jpeg" ? "jpg" : format === "image/png" ? "png" : "webp";
     const link = document.createElement("a"); const url = URL.createObjectURL(result);
-    link.href = url; link.download = file.name.replace(/\\.[^.]+$/, "") + "-tuntas." + extension;
+    link.href = url; link.download = file.name.slice(0, file.name.lastIndexOf(".")) + "-tuntas." + extension;
     link.click(); URL.revokeObjectURL(url);
   }
 
