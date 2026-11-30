@@ -223,3 +223,59 @@ A dedicated audio utility category for sound-system operators, musicians, event 
 - [ ] Never auto-play loud test tones; warn users to lower amplifier gain and speaker level before testing.
 - [ ] Explain that browser EQ affects only audio routed through the page, not the whole phone, other apps, or a physical mixer.
 - [ ] Clearly distinguish a software EQ / analyzer from calibrated acoustic measurement equipment.
+
+
+## 11. Calendar, Savings & Personal Planner Studio
+
+A practical planning hub for everyday life, school, work, creators, and household finances. Calendar tools should be usable on mobile, printable, and shareable as image/PDF where appropriate.
+
+### Savings Calendar
+- [ ] Create a savings goal by target amount and target date.
+- [ ] Generate daily, weekly, or monthly saving schedules.
+- [ ] Custom challenge templates (for example, fixed daily deposits or an increasing daily amount).
+- [ ] Mark deposits as completed and record actual amounts.
+- [ ] Show total saved, remaining amount, completion percentage, and projected finish date.
+- [ ] Allow missed days to be adjusted without resetting progress.
+- [ ] Export / print the savings calendar and share a progress card.
+- [ ] Support multiple goals, such as emergency fund, school fees, holiday, device, or household purchase.
+- [ ] Keep financial data private; local-first storage can be the MVP, with clear backup/export controls.
+
+### Calendar Maker & Templates
+- [ ] Monthly and yearly calendar maker with configurable start day, holidays, notes, and print sizes.
+- [ ] Academic calendar for school terms, exams, holidays, and teacher planning.
+- [ ] Content calendar for creators and affiliate posting schedules.
+- [ ] Work / project calendar for deadlines, meetings, and recurring tasks.
+- [ ] Habit tracker calendar with daily check-ins and streak summaries.
+- [ ] Diet and meal-planning calendar with meal notes, water reminders, and personal targets.
+- [ ] Exercise / workout calendar with rest days and activity logs.
+- [ ] Budget and bill-payment calendar with due dates and reminders.
+- [ ] Event countdown and preparation checklist calendar.
+- [ ] Calendar export to PDF / image and shareable links; calendar sync only after privacy and provider integration are designed.
+
+### Planner & Reminder Tools
+- [ ] Daily, weekly, and monthly planner views.
+- [ ] Recurring tasks and reminders.
+- [ ] Simple checklist attached to a date.
+- [ ] Templates for school, household, small business, and creator workflows.
+- [ ] Optional reminders only after notification permissions and delivery reliability are implemented.
+
+**Product boundary:** a calendar maker / savings tracker can work without an account in the first version. Cross-device sync, push notifications, and shared calendars require a deliberate account and data architecture; do not imply those capabilities exist until implemented.
+
+## 12. TUNTAS Information Architecture — Product Hubs
+
+Group tools by the job users are trying to finish, not by implementation technology. The following is the proposed navigation structure; it is not a claim that all tools are already implemented.
+
+1. **Dokumen & PDF** — merge, split, compress, convert, OCR, office formats, signatures.
+2. **Foto & Desain** — image conversion, compression, resizing, cleanup, enhancement, transparent signature assets.
+3. **Video & Konten** — video compression, conversion, trimming, stabilization, subtitles, creator export presets.
+4. **Audio & Musik** — audio conversion, denoise, vocal isolation, karaoke, mixer, EQ, live-sound utilities.
+5. **Kalender & Produktivitas** — savings calendar, calendar maker, planners, habit, diet/meal and workout calendars, reminders.
+6. **QR & Berbagi** — QR for links, WhatsApp, Wi-Fi and text; share links and practical utilities.
+7. **Pendidikan & Administrasi** — teacher, school, student, exam, assessment and reporting helpers.
+8. **Bisnis & Kreator** — affiliate workflows, product-content preparation, small-business documents and publishing helpers.
+
+### Prioritization rule
+- Start with small, high-frequency tools that can be delivered reliably and privately in the browser.
+- Build heavier tools (video stabilization, vocal separation, OCR, AI enhancement) only with measured processing costs, quotas, and worker infrastructure.
+- Validate demand and usability before adding account systems or complex integrations.
+- Keep every feature status explicit: **active**, **in development**, **planned**, or **research**.
