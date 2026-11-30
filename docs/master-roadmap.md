@@ -12,6 +12,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Audio Studio Pro: pemutar file, playlist, EQ 10-band, preset, volume, pan, compressor, analyzer, rekam output WebM/Opus.
 - Usaha: estimasi biaya bahan/kemasan, harga jual, omzet, laba, margin, BEP.
 - Workspace: tugas dan catatan lokal dengan backup JSON.
+- Kalender: ekspor seluruh agenda ke file iCalendar (.ics) untuk diimpor ke Google Calendar/aplikasi kalender lain; tautan tambah acara individual ke Google Calendar.
 - Perkecil File: hub pemilih alat sesuai jenis file.
 
 ### Perubahan terbaru
@@ -52,7 +53,9 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 8. Kalender keuangan: jatuh tempo tagihan, pemasukan/pengeluaran, target.
 9. Kalender tahunan: tampilan tahun, hari libur dapat diimpor/diisi pengguna; jangan hardcode kalender libur tanpa sumber resmi.
 10. Daily Planner: tugas, prioritas, waktu, checklist, catatan.
-11. Penyimpanan awal local-first dengan ekspor/impor JSON; sinkronisasi cloud hanya jika backend resmi ditambahkan.
+11. Penyimpanan awal local-first dengan ekspor/impor JSON.
+12. **Integrasi kalender:** ekspor .ics dan tautan Google Calendar sudah tersedia; sinkronisasi otomatis dua arah masih rencana dan memerlukan OAuth + backend aman.
+13. **Ekosistem Google (rencana):** Google Tasks untuk tugas, Drive untuk backup file, Sheets untuk laporan keuangan/penjualan. Integrasi wajib memakai OAuth dengan scope minimal, persetujuan pengguna, dan backend aman; jangan simpan refresh token di frontend statis.
 
 ### D. Business & Finance
 1. Kalkulator HPP/laba multi-produk dengan biaya bahan, tenaga kerja, kemasan, overhead, diskon, pajak opsional, harga jual, margin, BEP.
