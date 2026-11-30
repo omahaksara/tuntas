@@ -1,5 +1,5 @@
 const plannedTools = [
-  { number: "01", title: "Gabung PDF", description: "Satukan beberapa dokumen PDF menjadi satu file.", status: "Aktif", href: "/tools/pdf" },
+  { number: "01", title: "Gabung PDF", description: "Satukan beberapa dokumen PDF menjadi satu file.", status: "Aktif", href: "/tuntas/tools/pdf/" },
   { number: "02", title: "Ekstrak halaman", description: "Ambil halaman tertentu dari dokumen PDF.", status: "Aktif", href: "/tools/pdf" },
   { number: "03", title: "Putar PDF", description: "Perbaiki orientasi halaman dokumen.", status: "Aktif", href: "/tools/pdf" },
   { number: "04", title: "Word ↔ PDF & kompresi", description: "Konversi Office dan optimasi ukuran dokumen.", status: "Tahap berikutnya" }
