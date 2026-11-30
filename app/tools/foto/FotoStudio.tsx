@@ -111,7 +111,7 @@ export default function FotoStudio() {
     const extension = format === "image/jpeg" ? "jpg" : format === "image/png" ? "png" : "webp";
     const link = document.createElement("a"); const url = URL.createObjectURL(result);
     link.href = url; link.download = file.name.replace(/\.[^.]+$/, "") + "-tuntas." + extension;
-    link.click(); URL.revokeObjectURL(url);
+    link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   const saved = file && result ? Math.round((1 - result.size / file.size) * 100) : 0;
