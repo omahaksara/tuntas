@@ -11,6 +11,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Media Studio: video ke MP3, kompres/konversi video, trim (tergantung dukungan browser/perangkat).
 - Audio Studio Pro: pemutar file, playlist, EQ 10-band, preset, volume, pan, compressor, analyzer, rekam output WebM/Opus.
 - Usaha: estimasi biaya bahan/kemasan, harga jual, omzet, laba, margin, BEP.
+- Buku Kas & Penjualan: catat penjualan, pemasukan, pengeluaran, kategori, metode pembayaran, ringkasan bulanan, pencarian, ekspor CSV, dan backup/impor JSON (lokal di browser).
 - Workspace: tugas dan catatan lokal dengan backup JSON.
 - Kalender: ekspor seluruh agenda ke file iCalendar (.ics) untuk diimpor ke Google Calendar/aplikasi kalender lain; tautan tambah acara individual ke Google Calendar.
 - Perkecil File: hub pemilih alat sesuai jenis file.
@@ -60,7 +61,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 ### D. Business & Finance
 1. Kalkulator HPP/laba multi-produk dengan biaya bahan, tenaga kerja, kemasan, overhead, diskon, pajak opsional, harga jual, margin, BEP.
 2. Pembuat menu/katalog: nama produk, deskripsi, harga, kategori, foto, ekspor PDF/print.
-3. Pencatatan penjualan dan kas masuk/keluar, ringkasan periode, ekspor CSV.
+3. Pencatatan penjualan dan kas masuk/keluar, ringkasan periode, ekspor CSV. **MVP lokal sudah dibuat**; berikutnya perlu fitur edit transaksi, piutang/hutang opsional, dan laporan laba yang memperhitungkan HPP.
 4. Stok dan pembelian: satuan, stok minimum, pemasok, riwayat pembelian, peringatan stok.
 5. RAB sederhana: item, volume, satuan, harga, subtotal, pajak/contingency opsional, ekspor PDF.
 6. Keuangan kantor/usaha kecil: kategori anggaran, transaksi, saldo, laporan; data lokal sampai sinkronisasi tersedia.
