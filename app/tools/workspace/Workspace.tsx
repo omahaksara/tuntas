@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Task = { id: string; title: string; category: string; due: string; done: boolean; createdAt: number };
 type Note = { id: string; title: string; body: string; updatedAt: number };
@@ -48,7 +48,7 @@ export default function Workspace() {
     return [...filtered].sort((a, b) => Number(a.done) - Number(b.done) || (a.due || "9999").localeCompare(b.due || "9999") || b.createdAt - a.createdAt);
   }, [tasks, filter]);
 
-  function addTask(event: React.FormEvent<HTMLFormElement>) {
+  function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!title.trim()) return;
     setTasks(current => [{ id: makeId(), title: title.trim(), category, due, done: false, createdAt: Date.now() }, ...current]);
