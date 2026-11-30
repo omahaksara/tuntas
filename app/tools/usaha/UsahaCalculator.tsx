@@ -47,7 +47,7 @@ export default function UsahaCalculator() {
 
   return (
     <main className="container min-h-screen pb-20 pt-8 sm:pt-12">
-      <a href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-brand">← Kembali ke TUNTAS</a>
+      <a href="/tuntas/" className="inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-brand">← Kembali ke TUNTAS</a>
       <div className="mt-8 max-w-3xl">
         <p className="eyebrow">Usaha & Keuangan</p>
         <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] sm:text-5xl">Hitung harga dan laba.</h1>
