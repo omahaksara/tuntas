@@ -96,7 +96,7 @@ export default function AudioStudio() {
       return filter;
     });
     const compressorNode = context.createDynamicsCompressor();
-    compressorNode.threshold.value = -18; compressorNode.knee.value = 18; compressorNode.ratio.value = 3; compressorNode.attack.value = 0.01; compressorNode.release.value = 0.2;
+    compressorNode.threshold.value = -18; compressorNode.knee.value = 18; compressorNode.ratio.value = compressor ? 3 : 1; compressorNode.attack.value = 0.01; compressorNode.release.value = 0.2;
     const gain = context.createGain(); gain.gain.value = volume / 100;
     const pan = context.createStereoPanner(); pan.pan.value = balance / 100;
     const recorderDestination = context.createMediaStreamDestination();
