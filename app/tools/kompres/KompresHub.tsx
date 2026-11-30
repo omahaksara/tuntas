@@ -24,8 +24,8 @@ function sizeLabel(bytes: number) {
 const details: Record<Kind, { title: string; description: string; state: string }> = {
   image: { title: "Kompres gambar", description: "Ubah JPG, PNG, atau WebP, atur kualitas, dan perkecil dimensi.", state: "Tersedia" },
   pdf: { title: "Dokumen PDF", description: "Alat gabung, ekstrak, dan putar PDF tersedia. Kompresi ukuran PDF khusus belum dirilis.", state: "Sebagian tersedia" },
-  audio: { title: "Kompres audio", description: "MP3, WAV, M4A, AAC, OGG, dan FLAC. Mesin kompresi audio sedang disiapkan.", state: "Dalam pengembangan" },
-  video: { title: "Kompres video", description: "MP4, MOV, WebM, MKV, dan AVI. Pemrosesan video membutuhkan mesin khusus dan perangkat yang memadai.", state: "Dalam pengembangan" },
+  audio: { title: "Olah audio", description: "Konversi file audio ke MP3 dan ekstrak audio dari video.", state: "Tersedia" },
+  video: { title: "Olah video", description: "Ekstrak MP3, kompresi, konversi MP4/WebM, dan potong klip.", state: "Tersedia" },
   archive: { title: "Arsip file", description: "ZIP, 7Z, RAR, TAR, dan GZ. Arsip yang sudah terkompresi biasanya tidak bisa diperkecil banyak.", state: "Belum tersedia" },
   other: { title: "Jenis file belum dikenali", description: "Format ini belum memiliki alat pemrosesan di TUNTAS.", state: "Belum tersedia" },
 };
@@ -67,7 +67,7 @@ export default function KompresHub() {
               <p className="mt-1 text-sm leading-6 text-muted">{info.description}</p>
               {kind === "image" && <a href="/tuntas/tools/foto/" className="mt-4 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white hover:bg-[#12573f]">Buka Image Studio →</a>}
               {kind === "pdf" && <a href="/tuntas/tools/pdf/" className="mt-4 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-white hover:bg-brand">Buka PDF Studio →</a>}
-              {(kind === "audio" || kind === "video" || kind === "archive" || kind === "other") && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Belum ada tombol proses untuk format ini. Saya tidak akan mengubah file atau menjanjikan hasil kompresi sebelum mesinnya tersedia.</p>}
+              {(kind === "audio" || kind === "video") && <a href="/tuntas/tools/media/" className="mt-4 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white hover:bg-[#12573f]">Buka Media Studio →</a>}{(kind === "archive" || kind === "other") && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Belum ada tombol proses untuk format ini. Saya tidak akan mengubah file atau menjanjikan hasil kompresi sebelum mesinnya tersedia.</p>}
               <p className="mt-3 text-[11px] leading-5 text-muted">Catatan: saat membuka studio khusus, pilih ulang file yang sama. File belum dipindahkan atau diunggah.</p>
             </div>
           </div>
