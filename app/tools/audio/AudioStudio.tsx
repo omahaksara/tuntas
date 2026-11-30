@@ -22,6 +22,9 @@ export default function AudioStudio() {
   const [shuffle, setShuffle] = useState(false);
   const [url, setUrl] = useState("");
   const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [speed, setSpeed] = useState(1);
   const [values, setValues] = useState<number[]>(presets.Flat);
   const [preset, setPreset] = useState("Flat");
   const [volume, setVolume] = useState(85);
@@ -70,20 +73,23 @@ export default function AudioStudio() {
   }, [playing]);
 
   function loadTrack(next: File, index: number) {
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     const nextUrl = URL.createObjectURL(next);
     urlRef.current = nextUrl;
     setFile(next); setTrackIndex(index); setUrl(nextUrl); setPlaying(false);
-    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
+    setCurrentTime(0); setDuration(0);
     setMessage("Track siap. Tekan putar untuk mengaktifkan mixer.");
   }
 
   function selectFiles(list: FileList | null) {
     if (!list?.length) return;
-    const tracks = Array.from(list).filter(item => item.type.startsWith("audio/"));
+    const tracks = Array.from(list).filter(item => item.type.startsWith("audio/") || /\\.(mp3|wav|flac|m4a|ogg|aac|opus)$/i.test(item.name));
     if (!tracks.length) { setMessage("Tidak ada file audio yang dikenali browser."); return; }
-    setQueue(tracks); setRepeat(false); loadTrack(tracks[0], 0);
-    setMessage(tracks.length + " track masuk playlist.");
+    const merged = [...queue, ...tracks.filter(incoming => !queue.some(existing => existing.name === incoming.name && existing.size === incoming.size && existing.lastModified === incoming.lastModified))];
+    setQueue(merged);
+    if (!queue.length) loadTrack(merged[0], 0);
+    setMessage(tracks.length + " file ditambahkan. Playlist berisi " + merged.length + " track.");
   }
 
   function moveTrack(direction: number) {
@@ -141,12 +147,18 @@ export default function AudioStudio() {
     return graphRef.current;
   }
 
+  function formatTime(seconds: number) {
+    if (!Number.isFinite(seconds)) return "0:00";
+    return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+  }
+
   async function togglePlayback() {
     const audio = audioRef.current;
     if (!audio || !file) return;
     try {
       if (playing) { audio.pause(); setPlaying(false); return; }
       await ensureGraph();
+      audio.playbackRate = speed;
       await audio.play(); setPlaying(true); setMessage("Audio berjalan melalui equalizer dan mixer.");
     } catch (e) { setMessage(e instanceof Error ? e.message : "Audio tidak dapat diputar."); }
   }
@@ -198,12 +210,13 @@ export default function AudioStudio() {
       </header>
       <section className="rounded-3xl border border-white/10 bg-[#111b22] p-4 shadow-2xl sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-black text-[#07110d] hover:bg-emerald-300">＋ Tambah audio<input className="sr-only" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple onChange={e => selectFiles(e.target.files)} /></label>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-black text-[#07110d] hover:bg-emerald-300">＋ Tambah ke playlist<input className="sr-only" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple onChange={e => selectFiles(e.target.files)} /></label>
           <div className="min-w-0 flex-1 sm:px-3"><p className="truncate text-sm font-bold">{file?.name || "Belum ada file dipilih"}</p><p className="text-xs text-slate-400">{file ? (file.size / 1024 / 1024).toFixed(2) + " MB · " + (file.type || "Audio") : "MP3, WAV, M4A, OGG, FLAC (tergantung browser)"}</p></div>
           <button onClick={() => moveTrack(-1)} disabled={!queue.length} className="rounded-xl border border-white/15 px-3 py-3 text-sm disabled:opacity-30" aria-label="Track sebelumnya">|◀</button>
           <button onClick={togglePlayback} disabled={!file} className="rounded-xl border border-emerald-300/40 px-6 py-3 text-sm font-black text-emerald-200 disabled:opacity-40">{playing ? "Ⅱ Jeda" : "▶ Putar"}</button><button onClick={() => moveTrack(1)} disabled={!queue.length} className="rounded-xl border border-white/15 px-3 py-3 text-sm disabled:opacity-30" aria-label="Track berikutnya">▶|</button>
         </div>
-        <audio ref={audioRef} src={url || undefined} onEnded={handleEnded} onError={() => setMessage("Browser tidak dapat membaca codec file ini. Coba MP3 atau WAV.")} className="hidden" />
+        <audio ref={audioRef} src={url || undefined} onLoadedMetadata={e => setDuration(e.currentTarget.duration || 0)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} onEnded={handleEnded} onError={() => setMessage("Browser tidak dapat membaca codec file ini. Coba MP3 atau WAV.")} className="hidden" />
+        <div className="mt-4 flex items-center gap-3"><span className="w-10 text-right text-[11px] tabular-nums text-slate-400">{formatTime(currentTime)}</span><input aria-label="Posisi audio" className="min-w-0 flex-1 accent-emerald-400" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} onChange={e => { const value = Number(e.target.value); if (audioRef.current) audioRef.current.currentTime = value; setCurrentTime(value); }} disabled={!duration} /><span className="w-10 text-[11px] tabular-nums text-slate-400">{formatTime(duration)}</span><select aria-label="Kecepatan audio" value={speed} onChange={e => { const v = Number(e.target.value); setSpeed(v); if (audioRef.current) audioRef.current.playbackRate = v; }} className="rounded-lg border border-white/10 bg-[#071015] px-2 py-1.5 text-xs"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
         {queue.length > 0 && <div className="mt-4 rounded-xl border border-white/10 bg-[#0a141a] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold text-slate-300">Playlist · {queue.length} track</p><div className="flex gap-2"><button onClick={() => setShuffle(v => !v)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${shuffle ? "bg-emerald-400 text-[#07110d]" : "bg-white/10 text-slate-300"}`}>Acak {shuffle ? "ON" : "OFF"}</button><button onClick={() => setRepeat(v => !v)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${repeat ? "bg-emerald-400 text-[#07110d]" : "bg-white/10 text-slate-300"}`}>Ulang {repeat ? "ON" : "OFF"}</button></div></div>
           <div className="max-h-36 space-y-1 overflow-y-auto">{queue.map((track, index) => <button key={index + track.name} onClick={() => loadTrack(track, index)} className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs ${index === trackIndex ? "bg-emerald-400/15 text-emerald-200" : "text-slate-400 hover:bg-white/5"}`}><span className="min-w-0 truncate">{index + 1}. {track.name}</span><span className="shrink-0">{index === trackIndex ? "NOW PLAYING" : (track.size / 1024 / 1024).toFixed(1) + " MB"}</span></button>)}</div>
