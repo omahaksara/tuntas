@@ -10,7 +10,7 @@ const KEY = "tuntas-calendar-v1";
 const categories: Category[] = ["Planner", "Tabungan", "Challenge", "Diet", "Olahraga", "Kebiasaan", "Konten", "Akademik", "Keuangan"];
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number.isFinite(n) ? n : 0);
-const icsEscape = (value: string) => value.replace(/\\\\/g, "\\\\\\\\").replace(/;/g, "\\\\;").replace(/,/g, "\\\\,").replace(/\\r?\\n/g, "\\\\n");
+const icsEscape = (value: string) => value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const calendarDate = (value: string) => value.replace(/-/g, "");
 const nextDate = (value: string) => { const d = new Date(value + "T12:00:00"); d.setDate(d.getDate() + 1); return calendarDate([d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-")); };
 const googleCalendarUrl = (entry: Entry) => {
