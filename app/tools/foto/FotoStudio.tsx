@@ -148,7 +148,7 @@ export default function FotoStudio() {
             <label className="text-xs font-semibold text-muted">Tinggi keluaran (px)<input type="number" min="1" max="12000" value={outHeight} onChange={(e) => { setOutHeight(Number(e.target.value)); setResult(null); }} className="mt-1 w-full rounded-xl border border-ink/15 bg-white px-3 py-3 text-sm text-ink" /></label>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {[{ label: "HD 1280", w: 1280, h: 720 }, { label: "Full HD", w: 1920, h: 1080 }, { label: "4K UHD", w: 3840, h: 2160 }].map((v) => <button key={v.label} type="button" onClick={() => { setOutWidth(v.w); setOutHeight(v.h); setResult(null); }} className="rounded-full border border-brand/20 px-3 py-2 text-xs font-bold text-brand hover:bg-brand/5">{v.label}</button>)}
+            {[{ label: "HD 1280", w: 1280, h: 720 }, { label: "Full HD", w: 1920, h: 1080 }, { label: "4K UHD", w: 3840, h: 2160 }].map((v) => <button key={v.label} type="button" onClick={() => { setPreset("16:9"); setHorizontal(0.5); setVertical(0.5); setOutWidth(v.w); setOutHeight(v.h); setResult(null); }} className="rounded-full border border-brand/20 px-3 py-2 text-xs font-bold text-brand hover:bg-brand/5">{v.label}</button>)}
           </div>
           <p className="mt-2 text-xs leading-5 text-muted">Preset HD/Full HD/4K menggunakan rasio 16:9. Atur lebar dan tinggi manual bila ingin mempertahankan rasio foto.</p>
           <label className="mt-5 block text-sm font-bold">Format keluaran</label>
