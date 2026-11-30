@@ -18,7 +18,7 @@ export default function FotoStudio() {
   const [maxHeight, setMaxHeight] = useState(1600);
   const [keepRatio, setKeepRatio] = useState(true);
   const [result, setResult] = useState<Blob | null>(null);
-  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [sourceDimensions, setSourceDimensions] = useState<{ width: number; height: number } | null>(null);\n  const [outputDimensions, setOutputDimensions] = useState<{ width: number; height: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sourceUrl = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
@@ -27,7 +27,7 @@ export default function FotoStudio() {
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
 
   function chooseFile(next: File | undefined) {
-    setError(""); setResult(null); setDimensions(null);
+    setError(""); setResult(null); setSourceDimensions(null); setOutputDimensions(null);
     if (!next) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(next.type)) { setError("Gunakan gambar JPG, PNG, atau WebP."); return; }
     if (next.size > 20 * 1024 * 1024) { setError("Ukuran file maksimal 20 MB untuk proses di browser."); return; }
@@ -35,7 +35,7 @@ export default function FotoStudio() {
     const url = URL.createObjectURL(next);
     probe.onload = () => {
       if (probe.width * probe.height > 40000000) setError("Resolusi gambar terlalu besar untuk diproses dengan aman di perangkat ini.");
-      else { setDimensions({ width: probe.width, height: probe.height }); setFile(next); }
+      else { setSourceDimensions({ width: probe.width, height: probe.height }); setFile(next); }
       URL.revokeObjectURL(url);
     };
     probe.onerror = () => { setError("Gambar tidak dapat dibaca. Coba file lain."); URL.revokeObjectURL(url); };
@@ -63,7 +63,7 @@ export default function FotoStudio() {
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Gagal membuat gambar hasil.")), format, quality / 100);
       });
-      setResult(blob); setDimensions({ width, height });
+      setResult(blob); setOutputDimensions({ width, height });
     } catch (e) { setError(e instanceof Error ? e.message : "Terjadi kesalahan saat memproses gambar."); }
     finally { setBusy(false); }
   }
@@ -93,7 +93,7 @@ export default function FotoStudio() {
             <span className="mt-1 text-xs text-muted">Maksimal 20 MB · 40 megapiksel</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => chooseFile(e.target.files?.[0])} />
           </label>
-          {file && dimensions && <div className="mt-4 rounded-xl bg-white/80 p-4 text-sm"><p className="break-all font-bold">{file.name}</p><p className="mt-1 text-muted">{formatBytes(file.size)} · {dimensions.width} × {dimensions.height} px</p></div>}
+          {file && sourceDimensions && <div className="mt-4 rounded-xl bg-white/80 p-4 text-sm"><p className="break-all font-bold">{file.name}</p><p className="mt-1 text-muted">{formatBytes(file.size)} · {sourceDimensions.width} × {sourceDimensions.height} px</p></div>}
           {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
           <h2 className="mt-7 text-lg font-extrabold">2. Atur hasil</h2>
           <label className="mt-4 block text-sm font-bold">Format keluaran</label>
@@ -117,7 +117,7 @@ export default function FotoStudio() {
             <div><p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-muted">Asli</p><div className="flex min-h-64 items-center justify-center overflow-hidden rounded-2xl bg-[#f0f4f0] p-2"><img src={sourceUrl} alt="Gambar asli" className="max-h-80 max-w-full object-contain" /></div><p className="mt-2 text-xs text-muted">{formatBytes(file.size)}</p></div>
             <div><p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-muted">Hasil</p><div className="flex min-h-64 items-center justify-center overflow-hidden rounded-2xl bg-[#f0f4f0] p-2">{resultUrl ? <img src={resultUrl} alt="Hasil gambar" className="max-h-80 max-w-full object-contain" /> : <p className="text-center text-xs text-muted">Belum diproses</p>}</div>{result && <p className="mt-2 text-xs text-muted">{formatBytes(result.size)} · {formatLabel[format]}</p>}</div>
           </div>}
-          {result && file && <div className="mt-5 rounded-2xl border border-brand/15 bg-brand/5 p-4"><p className="text-sm font-extrabold">Hasil siap diunduh</p><p className="mt-1 text-sm text-muted">{result.size < file.size ? "Ukuran berkurang " + saved + "%" : result.size > file.size ? "Ukuran bertambah " + Math.abs(saved) + "%" : "Ukuran file tetap sama"} · {dimensions?.width} × {dimensions?.height} px</p><button type="button" onClick={download} className="mt-4 w-full rounded-full bg-ink px-5 py-3.5 text-sm font-extrabold text-white hover:bg-brand">Unduh {formatLabel[format]}</button></div>}
+          {result && file && <div className="mt-5 rounded-2xl border border-brand/15 bg-brand/5 p-4"><p className="text-sm font-extrabold">Hasil siap diunduh</p><p className="mt-1 text-sm text-muted">{result.size < file.size ? "Ukuran berkurang " + saved + "%" : result.size > file.size ? "Ukuran bertambah " + Math.abs(saved) + "%" : "Ukuran file tetap sama"} · {outputDimensions?.width} × {outputDimensions?.height} px</p><button type="button" onClick={download} className="mt-4 w-full rounded-full bg-ink px-5 py-3.5 text-sm font-extrabold text-white hover:bg-brand">Unduh {formatLabel[format]}</button></div>}
           <p className="mt-5 text-xs leading-5 text-muted">Catatan: konversi ke JPG akan mengisi area transparan dengan warna putih. Kompresi lossy dapat menurunkan kualitas visual; periksa pratinjau sebelum mengunduh.</p>
         </div>
       </section>
