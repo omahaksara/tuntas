@@ -13,7 +13,7 @@ const laterModules = [
 export default function Home() {
   return <main className="min-h-screen pb-16">
     <header className="container flex h-20 items-center justify-between">
-      <a href="/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
+      <a href="/tuntas/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
       <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
         <a href="#tools" className="hover:text-ink">Tools</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
       </nav>
@@ -58,7 +58,7 @@ export default function Home() {
           <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Buat QR tanpa aplikasi tambahan.</h2>
           <p className="mt-2 text-sm leading-6 text-muted">Buat QR dari tautan, nomor WhatsApp dengan pesan otomatis, atau teks. Hasil bisa langsung diunduh sebagai PNG.</p>
         </div>
-        <a href="/tools/qr" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka QR Generator →</a>
+        <a href="/tuntas/tools/qr/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka QR Generator →</a>
       </div>
     </section>
 
@@ -69,7 +69,7 @@ export default function Home() {
           <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Jangan menebak harga jual dan keuntungan.</h2>
           <p className="mt-2 text-sm leading-6 text-muted">Hitung modal per produk, omzet, estimasi laba, margin, dan titik impas untuk satu periode jualan.</p>
         </div>
-        <a href="/tools/usaha" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Kalkulator Usaha →</a>
+        <a href="/tuntas/tools/usaha/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Kalkulator Usaha →</a>
       </div>
     </section>
 
