@@ -10,6 +10,13 @@ const KEY = "tuntas-calendar-v1";
 const categories: Category[] = ["Planner", "Tabungan", "Challenge", "Diet", "Olahraga", "Kebiasaan", "Konten", "Akademik", "Keuangan"];
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const money = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number.isFinite(n) ? n : 0);
+const icsEscape = (value: string) => value.replace(/\\\\/g, "\\\\\\\\").replace(/;/g, "\\\\;").replace(/,/g, "\\\\,").replace(/\\r?\\n/g, "\\\\n");
+const calendarDate = (value: string) => value.replace(/-/g, "");
+const nextDate = (value: string) => { const d = new Date(value + "T12:00:00"); d.setDate(d.getDate() + 1); return calendarDate([d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-")); };
+const googleCalendarUrl = (entry: Entry) => {
+  const params = new URLSearchParams({ action: "TEMPLATE", text: entry.title, dates: `${calendarDate(entry.date)}/${nextDate(entry.date)}`, details: [entry.category, entry.note].filter(Boolean).join(" — ") });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+};
 
 export default function Planner() {
   const [tab, setTab] = useState<"agenda"|"tabungan"|"kebiasaan">("agenda");
@@ -51,6 +58,23 @@ export default function Planner() {
     setEntries(current => [...current, { id: crypto.randomUUID(), title: title.trim(), date, category, note: note.trim(), done: false }]);
     setTitle(""); setNote("");
   }
+
+  function exportCalendar() {
+    const events = entries.map(item => [
+      "BEGIN:VEVENT",
+      `UID:${item.id}@tuntas.local`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}/, "")}`,
+      `DTSTART;VALUE=DATE:${calendarDate(item.date)}`,
+      `DTEND;VALUE=DATE:${nextDate(item.date)}`,
+      `SUMMARY:${icsEscape(item.title)}`,
+      `DESCRIPTION:${icsEscape([item.category, item.note, item.done ? "Status: selesai" : "Status: belum selesai"].filter(Boolean).join(" — "))}`,
+      "END:VEVENT"
+    ].join("\\r\\n")).join("\\r\\n");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TUNTAS//Calendar//ID", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", events, "END:VCALENDAR"].join("\\r\\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob); const a = document.createElement("a");
+    a.href = url; a.download = "tuntas-agenda.ics"; a.click(); URL.revokeObjectURL(url);
+  }
   function exportBackup() {
     const blob = new Blob([JSON.stringify({ version: 1, entries, goal }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const a = document.createElement("a");
@@ -78,7 +102,7 @@ export default function Planner() {
         <button key={id} onClick={() => setTab(id)} className={`rounded-full px-4 py-2.5 text-sm font-bold ${tab===id ? "bg-brand text-white" : "border border-ink/15 bg-white text-ink"}`}>{label}</button>
       )}
       <span className="flex-1" />
-      <button onClick={exportBackup} className="rounded-full border border-ink/15 px-4 py-2.5 text-xs font-bold">Ekspor backup</button>
+      <button onClick={exportCalendar} className="rounded-full border border-brand/30 bg-brand/5 px-4 py-2.5 text-xs font-bold text-brand">Ekspor Google Calendar (.ics)</button><button onClick={exportBackup} className="rounded-full border border-ink/15 px-4 py-2.5 text-xs font-bold">Ekspor backup</button>
       <label className="cursor-pointer rounded-full border border-ink/15 px-4 py-2.5 text-xs font-bold">Impor backup<input type="file" accept="application/json,.json" className="hidden" onChange={e => importBackup(e.target.files?.[0])}/></label>
     </div>
 
@@ -99,7 +123,7 @@ export default function Planner() {
           {visible.length===0 ? <p className="rounded-2xl bg-slate-50 p-5 text-sm text-muted">Belum ada agenda. Tambahkan kegiatan pertama.</p> : visible.map(item=><article key={item.id} className="flex gap-3 rounded-2xl border border-ink/10 p-4">
             <input type="checkbox" checked={item.done} onChange={e=>setEntries(v=>v.map(x=>x.id===item.id?{...x,done:e.target.checked}:x))} className="mt-1 h-4 w-4 accent-emerald-700"/>
             <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-xs font-bold text-brand">{item.date}</span><span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">{item.category}</span></div><p className={`mt-1 font-bold ${item.done?"line-through text-muted":""}`}>{item.title}</p>{item.note&&<p className="mt-1 text-xs leading-5 text-muted">{item.note}</p>}</div>
-            <button aria-label="Hapus agenda" onClick={()=>setEntries(v=>v.filter(x=>x.id!==item.id))} className="self-start px-2 text-lg text-muted hover:text-red-600">×</button>
+            <div className="flex shrink-0 flex-col items-end gap-2"><a href={googleCalendarUrl(item)} target="_blank" rel="noreferrer" className="rounded-lg border border-brand/20 px-2 py-1 text-[10px] font-bold text-brand">Google Calendar ↗</a><button aria-label="Hapus agenda" onClick={()=>setEntries(v=>v.filter(x=>x.id!==item.id))} className="px-2 text-lg text-muted hover:text-red-600">×</button></div>
           </article>)}
         </div>
       </div>
@@ -120,6 +144,6 @@ export default function Planner() {
       <p className="eyebrow">Habit & challenge tracker</p><h2 className="mt-2 text-2xl font-black">Kebiasaan kecil, konsisten.</h2><p className="mt-2 text-sm text-muted">Buat agenda kategori Kebiasaan, Diet, Olahraga, atau Challenge melalui tab Agenda. Tandai checklist saat selesai.</p>
       <div className="mt-5 space-y-3">{habits.map(item=><div key={item.id} className="flex items-center gap-3 rounded-2xl border border-ink/10 p-4"><input type="checkbox" checked={item.done} onChange={e=>setEntries(v=>v.map(x=>x.id===item.id?{...x,done:e.target.checked}:x))} className="h-4 w-4 accent-emerald-700"/><div className="min-w-0 flex-1"><p className={`font-bold ${item.done?"line-through text-muted":""}`}>{item.title}</p><p className="mt-1 text-xs text-muted">{item.date} · {item.category}</p></div></div>)}{habits.length===0&&<p className="rounded-2xl bg-slate-50 p-5 text-sm text-muted">Belum ada checklist kebiasaan. Tambahkan melalui Agenda.</p>}</div>
     </section>}
-    <p className="mt-6 text-xs leading-5 text-muted">Privasi: data tersimpan di localStorage browser ini, tidak tersinkron otomatis ke perangkat lain. Gunakan ekspor backup untuk menyimpan salinan.</p>
+    <p className="mt-6 text-xs leading-5 text-muted">Privasi: data tersimpan di localStorage browser ini, tidak tersinkron otomatis ke perangkat lain. Gunakan ekspor backup untuk menyimpan salinan. Agenda dapat dikirim satu per satu ke Google Calendar atau diimpor sekaligus melalui file .ics. Ini bukan sinkronisasi otomatis dua arah.</p>
   </main>;
 }
