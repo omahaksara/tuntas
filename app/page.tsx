@@ -1,8 +1,8 @@
 const plannedTools = [
-  { number: "01", title: "PDF ke Word", description: "Ubah dokumen PDF menjadi file Word yang bisa diedit.", status: "Prioritas MVP" },
-  { number: "02", title: "Word ke PDF", description: "Siapkan dokumen untuk dibagikan dengan format konsisten.", status: "Prioritas MVP" },
-  { number: "03", title: "Kompres PDF", description: "Kurangi ukuran dokumen sebelum dikirim atau diunggah.", status: "Prioritas MVP" },
-  { number: "04", title: "Gabung & pisah PDF", description: "Atur halaman beberapa dokumen dalam satu alur kerja.", status: "Prioritas MVP" }
+  { number: "01", title: "Gabung PDF", description: "Satukan beberapa dokumen PDF menjadi satu file.", status: "Aktif", href: "/tools/pdf" },
+  { number: "02", title: "Ekstrak halaman", description: "Ambil halaman tertentu dari dokumen PDF.", status: "Aktif", href: "/tools/pdf" },
+  { number: "03", title: "Putar PDF", description: "Perbaiki orientasi halaman dokumen.", status: "Aktif", href: "/tools/pdf" },
+  { number: "04", title: "Word ↔ PDF & kompresi", description: "Konversi Office dan optimasi ukuran dokumen.", status: "Tahap berikutnya" }
 ];
 const laterModules = [
   { title: "QR & tautan", description: "QR dari link, nomor WhatsApp, teks, dan kebutuhan praktis lainnya." },
@@ -47,9 +47,9 @@ export default function Home() {
     <section id="tools" className="container scroll-mt-8 py-12">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">Mulai dari yang paling dibutuhkan</p><h2 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Document Studio</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Fokus rilis pertama: pekerjaan dokumen yang sering memakan waktu.</p></div><span className="rounded-full border border-brand/20 bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand">Fokus MVP</span></div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {plannedTools.map(tool => <article key={tool.number} className="surface rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-brand/30"><div className="flex items-start justify-between gap-4"><span className="text-xs font-black text-brand/60">{tool.number}</span><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">{tool.status}</span></div><h3 className="mt-5 text-lg font-extrabold">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{tool.description}</p><p className="mt-4 text-xs font-bold text-muted">Sedang disiapkan</p></article>)}
+        {plannedTools.map(tool => <article key={tool.number} className="surface rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-brand/30"><div className="flex items-start justify-between gap-4"><span className="text-xs font-black text-brand/60">{tool.number}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${tool.status === "Aktif" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>{tool.status}</span></div><h3 className="mt-5 text-lg font-extrabold">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{tool.description}</p>{"href" in tool && <a href={tool.href} className="mt-4 inline-flex text-xs font-extrabold text-brand hover:underline">Gunakan tool <span className="ml-1">→</span></a>}</article>)}
       </div>
-      <p className="mt-4 text-xs text-muted">Fitur di atas belum aktif. Tidak ada tombol unggah atau konversi palsu pada tahap fondasi ini.</p>
+      <p className="mt-4 text-xs text-muted">Gabung, ekstrak, dan rotasi PDF sudah aktif dan diproses langsung di browser. Konversi Word dan kompresi lanjutan menyusul.</p>
     </section>
 
     <section id="rencana" className="container scroll-mt-8 py-12">
