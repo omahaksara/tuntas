@@ -1,0 +1,63 @@
+const plannedTools = [
+  { number: "01", title: "PDF ke Word", description: "Ubah dokumen PDF menjadi file Word yang bisa diedit.", status: "Prioritas MVP" },
+  { number: "02", title: "Word ke PDF", description: "Siapkan dokumen untuk dibagikan dengan format konsisten.", status: "Prioritas MVP" },
+  { number: "03", title: "Kompres PDF", description: "Kurangi ukuran dokumen sebelum dikirim atau diunggah.", status: "Prioritas MVP" },
+  { number: "04", title: "Gabung & pisah PDF", description: "Atur halaman beberapa dokumen dalam satu alur kerja.", status: "Prioritas MVP" }
+];
+const laterModules = [
+  { title: "QR & tautan", description: "QR dari link, nomor WhatsApp, teks, dan kebutuhan praktis lainnya." },
+  { title: "Education Studio", description: "Alur kerja soal, penilaian, dan administrasi pendidikan." },
+  { title: "Otomasi kerja", description: "Ulangi proses rutin dengan template dan pemrosesan batch." },
+  { title: "AI Workspace", description: "Bantu memahami dokumen, menulis, dan menyelesaikan pekerjaan." }
+];
+
+export default function Home() {
+  return <main className="min-h-screen pb-16">
+    <header className="container flex h-20 items-center justify-between">
+      <a href="/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
+      <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
+        <a href="#tools" className="hover:text-ink">Tools</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
+      </nav>
+      <a href="#tools" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Jelajahi tools</a>
+    </header>
+
+    <section className="container grid gap-10 pb-16 pt-12 md:grid-cols-[1.1fr_.9fr] md:items-center md:pb-24 md:pt-20">
+      <div>
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand/15 bg-white/80 px-3 py-1.5 text-xs font-bold text-brand"><span className="h-2 w-2 rounded-full bg-brand" /> WORKSPACE DIGITAL INDONESIA</div>
+        <h1 className="max-w-3xl text-5xl font-black leading-[1.02] tracking-[-0.065em] sm:text-6xl md:text-7xl">Kerjaan digital,<span className="block text-brand">beres.</span></h1>
+        <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">Dokumen, alat praktis, dan alur kerja dalam satu tempat. Kurangi pekerjaan berulang, fokus ke hal yang lebih penting.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#tools" className="rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-[#12573f]">Mulai dari tools dokumen <span aria-hidden="true">→</span></a>
+          <a href="#tentang" className="rounded-full border border-ink/15 bg-white/70 px-6 py-3.5 text-sm font-bold hover:bg-white">Kenali TUNTAS</a>
+        </div>
+        <p className="mt-5 text-xs text-muted">Dibangun untuk kebutuhan kerja sehari-hari di Indonesia.</p>
+      </div>
+      <div className="surface relative overflow-hidden rounded-[2rem] p-5 sm:p-7">
+        <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/10 blur-2xl" />
+        <div className="relative">
+          <div className="flex items-center justify-between border-b border-ink/10 pb-4"><div><p className="text-sm font-extrabold">Ruang kerja kamu</p><p className="mt-1 text-xs text-muted">Satu tempat untuk mulai beres-beres.</p></div><span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">TUNTAS</span></div>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            {[["PDF","Dokumen"],["QR","Generator"],["AI","Workspace"],["↗","Otomasi"]].map(([symbol,label]) => <div key={label} className="rounded-2xl border border-ink/10 bg-white/90 p-4"><div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-black text-brand">{symbol}</div><p className="text-sm font-extrabold">{label}</p><p className="mt-1 text-[11px] text-muted">Dirancang terhubung</p></div>)}
+          </div>
+          <div className="mt-3 rounded-2xl bg-ink p-4 text-white"><p className="text-xs font-semibold text-white/60">PRINSIP TUNTAS</p><p className="mt-1 text-lg font-bold tracking-tight">Lebih sedikit klik. Lebih banyak selesai.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" className="container scroll-mt-8 py-12">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">Mulai dari yang paling dibutuhkan</p><h2 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Document Studio</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Fokus rilis pertama: pekerjaan dokumen yang sering memakan waktu.</p></div><span className="rounded-full border border-brand/20 bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand">Fokus MVP</span></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {plannedTools.map(tool => <article key={tool.number} className="surface rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-brand/30"><div className="flex items-start justify-between gap-4"><span className="text-xs font-black text-brand/60">{tool.number}</span><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">{tool.status}</span></div><h3 className="mt-5 text-lg font-extrabold">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{tool.description}</p><p className="mt-4 text-xs font-bold text-muted">Sedang disiapkan</p></article>)}
+      </div>
+      <p className="mt-4 text-xs text-muted">Fitur di atas belum aktif. Tidak ada tombol unggah atau konversi palsu pada tahap fondasi ini.</p>
+    </section>
+
+    <section id="rencana" className="container scroll-mt-8 py-12">
+      <p className="eyebrow">Dibangun bertahap</p><h2 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Bukan sekadar kumpulan tools.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-muted">Modul-modul TUNTAS dirancang agar nantinya bisa saling terhubung dalam satu alur kerja.</p>
+      <div className="mt-7 grid gap-3 sm:grid-cols-2">{laterModules.map((module,index) => <article key={module.title} className="rounded-2xl border border-ink/10 bg-white/55 p-5"><p className="text-xs font-black text-brand">0{index+1} / RENCANA</p><h3 className="mt-3 text-lg font-extrabold">{module.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{module.description}</p></article>)}</div>
+    </section>
+
+    <section id="tentang" className="container scroll-mt-8 pt-12"><div className="rounded-[2rem] bg-ink px-6 py-10 text-white sm:px-10 sm:py-14"><p className="text-xs font-extrabold tracking-[.16em] text-[#9ed5b7]">TUNTAS / OUR PROMISE</p><h2 className="mt-4 max-w-2xl text-3xl font-black tracking-[-0.05em] sm:text-5xl">Teknologi seharusnya mengurangi kerja manual, bukan menambah kerumitan.</h2><p className="mt-5 max-w-xl text-sm leading-7 text-white/65">TUNTAS dimulai dari kebutuhan nyata: dokumen, pendidikan, usaha, dan pekerjaan kreatif. Setiap fitur harus benar-benar membantu menyelesaikan tugas.</p></div></section>
+    <footer className="container flex flex-col gap-2 pt-12 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} TUNTAS. Dibuat untuk bikin kerja lebih ringan.</span><span>Independent project · Terpisah dari aplikasi undangan Omah Aksara.</span></footer>
+  </main>;
+}
