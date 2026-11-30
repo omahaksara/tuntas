@@ -124,7 +124,7 @@ export default function MediaStudio() {
       if (code !== 0) throw new Error("FFmpeg tidak dapat memproses format atau codec file ini.");
       const data = await engine.readFile(output);
       if (typeof data === "string") throw new Error("Hasil file tidak dapat dibaca.");
-      const blob = new Blob([new Uint8Array(data)], { type: mime });
+      const blob = new Blob([new Uint8Array(data).buffer as ArrayBuffer], { type: mime });
       const url = URL.createObjectURL(blob);
       if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
       resultUrlRef.current = url;
