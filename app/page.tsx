@@ -27,7 +27,7 @@ export default function Home() {
         <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">Dokumen, alat praktis, dan alur kerja dalam satu tempat. Kurangi pekerjaan berulang, fokus ke hal yang lebih penting.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#tools" className="rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-[#12573f]">Mulai dari tools dokumen <span aria-hidden="true">→</span></a>
-          <a href="#tentang" className="rounded-full border border-ink/15 bg-white/70 px-6 py-3.5 text-sm font-bold hover:bg-white">Kenali TUNTAS</a>
+          <a href="/tuntas/tools/foto/" className="rounded-full border border-ink/15 bg-white/70 px-6 py-3.5 text-sm font-bold hover:bg-white">Coba Image Studio →</a>
         </div>
         <p className="mt-5 text-xs text-muted">Dibangun untuk kebutuhan kerja sehari-hari di Indonesia.</p>
       </div>
