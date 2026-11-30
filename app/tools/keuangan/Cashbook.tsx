@@ -27,7 +27,8 @@ export default function Cashbook() {
   const [method, setMethod] = useState("Tunai");
   const [period, setPeriod] = useState(monthNow());
   const [filter, setFilter] = useState("Semua");
-  const [query, setQuery] = useState("");\n  const [editingId, setEditingId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
     try {
