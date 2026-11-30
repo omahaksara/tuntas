@@ -154,6 +154,17 @@ export default function Home() {
       </div>
     </section>
 
+    <section id="invoice" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl border border-brand/20 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Business & Finance · Dokumen baru</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Buat invoice, nota, dan kwitansi.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Isi rincian transaksi, hitung total dan sisa pembayaran, lalu cetak atau simpan PDF. Data disimpan lokal.</p>
+        </div>
+        <a href="/tuntas/tools/invoice/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white">Buat Dokumen →</a>
+      </div>
+    </section>
+
     <section id="buku-kas" className="container scroll-mt-8 py-12">
       <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div className="max-w-2xl">
