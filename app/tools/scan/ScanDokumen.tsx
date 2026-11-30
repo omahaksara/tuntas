@@ -51,7 +51,20 @@ export default function ScanDokumen() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  useEffect(() => () => streamRef.current?.getTracks().forEach(track => track.stop()), []);
+  useEffect(() => {
+    if (cameraOn && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      void videoRef.current.play().catch(() => setError("Kamera gagal memulai. Coba izinkan akses kamera lalu ulangi."));
+    }
+  }, [cameraOn]);
+
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
+
+  useEffect(() => () => {
+    pages.forEach(page => URL.revokeObjectURL(page.url));
+  }, [pages]);
 
   async function startCamera() {
     setError(""); setMessage("");
@@ -60,7 +73,6 @@ export default function ScanDokumen() {
       streamRef.current?.getTracks().forEach(track => track.stop());
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
       streamRef.current = stream;
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
       setCameraOn(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Tidak dapat membuka kamera. Periksa izin kamera browser.");
@@ -74,9 +86,11 @@ export default function ScanDokumen() {
   }
 
   function addBlob(blob: Blob, name: string) {
-    if (pages.length >= 30) { setError("Maksimal 30 halaman dalam satu PDF."); return; }
     const url = URL.createObjectURL(blob);
-    setPages(current => [...current, { id: makeId(), url, name }]);
+    setPages(current => {
+      if (current.length >= 30) { URL.revokeObjectURL(url); setError("Maksimal 30 halaman dalam satu PDF."); return current; }
+      return [...current, { id: makeId(), url, name }];
+    });
     setMessage("Halaman ditambahkan.");
   }
 
@@ -102,7 +116,7 @@ export default function ScanDokumen() {
   }
 
   function removePage(id: string) {
-    setPages(current => { const target = current.find(page => page.id === id); if (target) URL.revokeObjectURL(target.url); return current.filter(page => page.id !== id); });
+    setPages(current => current.filter(page => page.id !== id));
   }
 
   function movePage(index: number, direction: -1 | 1) {
@@ -129,7 +143,7 @@ export default function ScanDokumen() {
       const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a"); anchor.href = url; anchor.download = "tuntas-scan-dokumen.pdf"; anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
       setMessage(`PDF berhasil dibuat: ${pages.length} halaman ukuran A4.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "PDF gagal dibuat. Coba kurangi jumlah atau ukuran foto.");
