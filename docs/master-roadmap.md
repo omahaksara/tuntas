@@ -13,7 +13,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Usaha: estimasi biaya bahan/kemasan, harga jual, omzet, laba, margin, BEP.
 - Buku Kas & Penjualan: catat penjualan, pemasukan, pengeluaran, kategori, metode pembayaran, ringkasan bulanan, pencarian, ekspor CSV, dan backup/impor JSON (lokal di browser).
 - Menu & Katalog Produk: kelola produk/menu, kategori, deskripsi, harga jual, modal, laba kotor per unit, stok sederhana, status aktif, cetak katalog, ekspor CSV, dan backup/impor JSON (lokal di browser).
-- Stok & Pembelian: catat pembelian masuk, stok keluar/terjual, penyesuaian masuk/keluar, pemasok, catatan, riwayat, stok minimum per produk, ekspor CSV, dan backup JSON. Jumlah stok tersinkron dengan katalog pada browser yang sama.
+- Stok & Pembelian: catat pembelian masuk, stok keluar/terjual, penyesuaian masuk/keluar, pemasok, catatan, riwayat, stok minimum per produk, ekspor CSV, dan backup JSON. Jumlah stok tersinkron dengan katalog pada browser yang sama. Pembelian/penjualan stok dapat otomatis membuat transaksi pengeluaran/penjualan di Buku Kas (opsional, lokal pada browser yang sama).
 - Workspace: tugas dan catatan lokal dengan backup JSON.
 - Kalender: ekspor seluruh agenda ke file iCalendar (.ics) untuk diimpor ke Google Calendar/aplikasi kalender lain; tautan tambah acara individual ke Google Calendar.
 - Perkecil File: hub pemilih alat sesuai jenis file.
