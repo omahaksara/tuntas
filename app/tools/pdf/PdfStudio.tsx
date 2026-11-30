@@ -156,8 +156,8 @@ export default function PdfStudio() {
   return (
     <main className="min-h-screen pb-16">
       <header className="container flex h-20 items-center justify-between">
-        <a href="/" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
-        <a href="/" className="text-sm font-bold text-muted hover:text-brand">← Kembali ke beranda</a>
+        <a href="/tuntas/" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
+        <a href="/tuntas/" className="text-sm font-bold text-muted hover:text-brand">← Kembali ke beranda</a>
       </header>
 
       <section className="container max-w-4xl pt-8">
