@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Category = "Planner" | "Tabungan" | "Challenge" | "Diet" | "Olahraga" | "Kebiasaan" | "Konten" | "Akademik" | "Keuangan";
 type Entry = { id: string; title: string; date: string; category: Category; note: string; done: boolean };
@@ -45,7 +45,7 @@ export default function Planner() {
   const habits = visible.filter(e => ["Kebiasaan","Diet","Olahraga","Challenge"].includes(e.category));
   const progress = goal.target > 0 ? Math.min(100, Math.round(goal.saved / goal.target * 100)) : 0;
 
-  function addEntry(e: React.FormEvent) {
+  function addEntry(e: FormEvent) {
     e.preventDefault();
     if (!title.trim() || !date) return;
     setEntries(current => [...current, { id: crypto.randomUUID(), title: title.trim(), date, category, note: note.trim(), done: false }]);
