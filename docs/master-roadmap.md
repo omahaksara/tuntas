@@ -83,3 +83,9 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Jangan menambahkan fitur administrasi siswa/e-Rapor ke TUNTAS.
 - Jangan menghubungkan, mengubah, atau menggunakan backend/data Omah Aksara Invitation.
 - Jalankan CI dan deploy GitHub Pages sebelum menyatakan rilis; uji langsung pada Android Chrome untuk fitur media bila memungkinkan.
+
+
+## Rilis tambahan — Piutang & Utang
+- MVP lokal tersedia: catatan piutang/utang, pihak terkait, keterangan, tanggal transaksi dan jatuh tempo, nilai awal, pembayaran sebagian/berulang, saldo sisa, status belum dibayar/sebagian/lunas/terlambat, filter jenis, ekspor CSV, backup/impor JSON.
+- Pembayaran tidak otomatis membuat transaksi Buku Kas. Catat penerimaan/pembayaran pada Buku Kas saat uang benar-benar berpindah agar tidak terjadi pencatatan ganda.
+- Penyimpanan browser lokal; belum ada pengingat otomatis, notifikasi, sinkronisasi antarperangkat, atau pencocokan mutasi bank.
