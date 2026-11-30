@@ -106,3 +106,35 @@ Avoid promising to recover detail that is absent from a blurry or low-resolution
 - Always show output format, output size, and meaningful quality limitations.
 - Test on mobile devices as well as desktop browsers.
 - Do not store uploaded documents or use them for model training without explicit, informed consent.
+
+
+## 6. Video & Audio Studio
+
+### Video tools
+- [ ] Compress MP4 video with selectable presets: small file, balanced, and higher quality.
+- [ ] Resize video for WhatsApp, email, classroom platforms, and social media.
+- [ ] Convert common formats such as MOV, WebM, and MP4 where codec support is available.
+- [ ] Trim / cut video by start and end time.
+- [ ] Extract audio from a video file supplied by the user.
+- [ ] Mute video or replace its audio track.
+- [ ] Create a lightweight GIF or short preview from a user-provided video.
+- [ ] Batch process videos with clear file-size and duration limits.
+- [ ] Show original vs output size, estimated processing time, and quality preset.
+
+### Audio tools
+- [ ] Convert user-provided audio between common formats (MP3, WAV, M4A, and OGG where supported).
+- [ ] Compress audio with bitrate choices and explain the quality trade-off.
+- [ ] Trim / cut audio.
+- [ ] Extract audio from a user-provided video.
+- [ ] Normalize volume for clearer, more consistent playback.
+
+### YouTube and online media
+- [ ] Explore a compliant workflow for saving or converting media only when the platform provides an authorized download/export route or the user has the necessary rights and permission.
+- [ ] Do not build a feature that bypasses YouTube access controls, DRM, or platform restrictions, or markets arbitrary YouTube-to-MP3 ripping as a supported capability.
+- [ ] Where direct conversion is not permitted, offer conversion of a video/audio file the user uploads and owns or is authorized to process.
+
+**Technical note:** video compression is CPU-intensive and should use an isolated FFmpeg worker with strict duration, resolution, file-size, timeout, and concurrency limits. Do not run large video jobs inside a normal serverless page request. Browser-side processing may be offered for small files only after mobile memory and performance testing.
+
+## 7. Additional positioning
+
+The long-term product should feel like a practical "iLovePDF for everyday digital work": quick, mobile-friendly tools for documents, images, signatures, video, and audio. Keep the interface organized by task and audience rather than exposing a long unstructured directory of tools.
