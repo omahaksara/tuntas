@@ -208,6 +208,17 @@ export default function Home() {
       </div>
     </section>
 
+    <section id="backup" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl border border-brand/20 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Data Protection · Modul baru</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Satu file untuk mencadangkan data TUNTAS.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Backup dan pulihkan data Buku Kas, Katalog, Stok, Piutang & Utang, RAB, Ruang Kerja, serta Kalender dalam satu arsip JSON lokal.</p>
+        </div>
+        <a href="/tuntas/tools/backup/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Pusat Backup →</a>
+      </div>
+    </section>
+
     <section id="rencana" className="container scroll-mt-8 py-12">
       <p className="eyebrow">Dibangun bertahap</p><h2 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Bukan sekadar kumpulan tools.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-muted">Modul-modul TUNTAS dirancang agar nantinya bisa saling terhubung dalam satu alur kerja.</p>
       <div className="mt-7 grid gap-3 sm:grid-cols-2">{laterModules.map((module,index) => <article key={module.title} className="rounded-2xl border border-ink/10 bg-white/55 p-5"><p className="text-xs font-black text-brand">0{index+1} / RENCANA</p><h3 className="mt-3 text-lg font-extrabold">{module.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{module.description}</p></article>)}</div>
