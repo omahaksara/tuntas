@@ -55,7 +55,26 @@ export default function Cashbook() {
     setItems(current => [{ id:id(), date, kind, category, description:description.trim(), amount:value, method }, ...current]);
     setDescription(""); setAmount("");
   }
-  function startEdit(item: Transaction) {\n    setEditingId(item.id); setDate(item.date); setKind(item.kind); setCategory(item.category); setDescription(item.description); setAmount(String(item.amount)); setMethod(item.method || "Tunai");\n    window.scrollTo({ top: 0, behavior: "smooth" });\n  }\n  function cancelEdit() { setEditingId(null); setDate(today()); setKind("Penjualan"); setCategory("Produk"); setDescription(""); setAmount(""); setMethod("Tunai"); }\n  function exportCsv() {
+  function startEdit(item: Transaction) {
+    setEditingId(item.id);
+    setDate(item.date);
+    setKind(item.kind);
+    setCategory(item.category);
+    setDescription(item.description);
+    setAmount(String(item.amount));
+    setMethod(item.method || "Tunai");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function cancelEdit() {
+    setEditingId(null);
+    setDate(today());
+    setKind("Penjualan");
+    setCategory("Produk");
+    setDescription("");
+    setAmount("");
+    setMethod("Tunai");
+  }
+  function exportCsv() {
     const rows = [["Tanggal","Jenis","Kategori","Keterangan","Nominal","Metode"], ...visible.map(x => [x.date,x.kind,x.category,x.description,String(x.amount),x.method])];
     const csv = "\uFEFF" + rows.map(row => row.map(cell => '"' + String(cell).replace(/"/g,'""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
