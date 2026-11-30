@@ -15,7 +15,7 @@ export default function Home() {
     <header className="container flex h-20 items-center justify-between">
       <a href="/tuntas/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
       <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
-        <a href="#tools" className="hover:text-ink">Tools</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
+        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
       </nav>
       <a href="#tools" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Jelajahi tools</a>
     </header>
