@@ -43,7 +43,7 @@ The modular directories for document processing, utilities, creator, business, a
 
 ## Product backlog
 
-See [docs/product-backlog.md](docs/product-backlog.md) for the saved roadmap of PDF, image compression/conversion, photo enhancement, transparent signature PNG, and office productivity tools. Backlog items are plans, not active features.
+See [docs/master-roadmap.md](docs/master-roadmap.md) for the complete roadmap covering Audio Lab, creator/affiliate tools, calendars and productivity, and business/finance workflows. See [docs/product-backlog.md](docs/product-backlog.md) for the earlier document and image backlog. Backlog items are plans, not active features.
 
 ## Local development
 
