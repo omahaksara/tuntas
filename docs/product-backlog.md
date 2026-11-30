@@ -191,3 +191,35 @@ Prioritize practical tools for affiliate creators, short-video sellers, educator
 - [ ] Show estimated output size, resolution, frame rate, processing status, and quality trade-offs.
 - [ ] Keep processing local in the browser when practical; use isolated workers for heavier video stabilization, denoise, and speech recognition.
 - [ ] Never imply that loudness normalization repairs clipped/distorted audio or that stabilization can recover detail absent from the source.
+
+
+## 10. Live Sound & Equalizer Studio
+
+A dedicated audio utility category for sound-system operators, musicians, event crews, and home-audio enthusiasts.
+
+### Equalizer & Processing
+- [ ] Browser-based graphic equalizer with 10/15/31-band layouts where device performance allows.
+- [ ] Parametric EQ: frequency, gain, and Q controls.
+- [ ] Real-time spectrum analyzer and peak / RMS meters.
+- [ ] Presets for speech, vocal, live band, DJ, outdoor sound, and general playback (clearly labeled as starting points, not universal tuning).
+- [ ] High-pass / low-pass filters and basic crossover visualization.
+- [ ] Compressor, limiter, gate, and expander with safe defaults.
+- [ ] Feedback-helper tools: spectrum display and frequency notes; do not promise automatic feedback elimination.
+- [ ] Left/right channel balance, mono check, polarity check, and stereo meter.
+- [ ] Save and export user EQ preset settings for later recall; do not claim settings automatically calibrate a physical PA system.
+
+### Measurement & Setup Helpers
+- [ ] Microphone input level meter with clipping warning.
+- [ ] Test-tone and sweep generator with explicit volume warning and user-controlled stop.
+- [ ] Basic frequency / note reference and signal-chain explainer.
+- [ ] Delay calculator for speaker alignment, with selectable units and clear assumptions.
+- [ ] dB, frequency, and audio unit calculators.
+- [ ] Future: guided room / PA measurement using a calibrated external microphone; phone microphones are not reliably calibrated.
+
+### Engineering & safety
+- [ ] Use Web Audio API for low-latency browser processing where supported; measure latency and device compatibility.
+- [ ] Ask for explicit microphone permission; process locally by default and show a clear active-microphone indicator.
+- [ ] Provide a master mute / stop control and conservative output defaults to reduce hearing and equipment risk.
+- [ ] Never auto-play loud test tones; warn users to lower amplifier gain and speaker level before testing.
+- [ ] Explain that browser EQ affects only audio routed through the page, not the whole phone, other apps, or a physical mixer.
+- [ ] Clearly distinguish a software EQ / analyzer from calibrated acoustic measurement equipment.
