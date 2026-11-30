@@ -279,3 +279,62 @@ Group tools by the job users are trying to finish, not by implementation technol
 - Build heavier tools (video stabilization, vocal separation, OCR, AI enhancement) only with measured processing costs, quotas, and worker infrastructure.
 - Validate demand and usability before adding account systems or complex integrations.
 - Keep every feature status explicit: **active**, **in development**, **planned**, or **research**.
+
+
+## 13. Business, Sales & Finance Studio
+
+For teachers, office workers, home businesses, food sellers, small shops, event committees, and side hustles that need simple financial administration without a complicated accounting system.
+
+### Product, Menu & Price List Builder
+- [ ] Create a product or food/drink menu with name, category, description, photo, and selling price.
+- [ ] Record ingredient / material costs and supporting costs per product.
+- [ ] Calculate estimated cost of goods sold (COGS/HPP) per item.
+- [ ] Calculate gross profit per item and gross margin percentage.
+- [ ] Suggest a selling price based on target margin or markup, with the formula shown.
+- [ ] Generate a clean printable menu, price list, catalog image, or shareable PDF.
+- [ ] Support variants, add-ons, package deals, and price tiers.
+
+### Sales & Revenue Records
+- [ ] Daily sales entry by product, quantity, and selling price.
+- [ ] Record sales channels (cash, bank transfer, QRIS, marketplace, or other).
+- [ ] Calculate gross sales, discounts, refunds, and net sales.
+- [ ] Daily, weekly, and monthly sales summaries.
+- [ ] Best-selling products and sales trend summaries.
+- [ ] Export sales records to CSV / XLSX / PDF.
+
+### Cost, Profit & Break-even Calculator
+- [ ] Estimate variable costs, fixed costs, and operating expenses.
+- [ ] Calculate estimated gross profit, operating profit, and net profit with clear definitions.
+- [ ] Calculate break-even point (BEP) by units and revenue.
+- [ ] Simulate price, cost, and sales-volume changes.
+- [ ] Compare optimistic, normal, and conservative sales scenarios.
+- [ ] Clearly label estimates and assumptions; never present estimates as guaranteed income.
+
+### Cashbook & Simple Finance
+- [ ] Income and expense ledger with categories and notes.
+- [ ] Cash balance and cash-flow summary by date range.
+- [ ] Receivables / payables tracker and due dates.
+- [ ] Simple budget plan versus actual spending.
+- [ ] Separate personal and business transactions.
+- [ ] Printable daily cash report and monthly recap.
+
+### Stock & Purchasing (later phase)
+- [ ] Basic stock quantities and stock movement.
+- [ ] Ingredient / material usage estimates from recorded sales.
+- [ ] Low-stock reminders and purchase list.
+- [ ] Supplier list and purchase-cost history.
+- [ ] Waste / spoilage recording for food businesses.
+
+### Office, Teacher & Committee Administration
+- [ ] Reusable budget plan / RAB builder for school activities, events, and office programs.
+- [ ] Estimate income, funding sources, spending lines, and remaining balance.
+- [ ] Record committee cash in/out and generate a transparent recap.
+- [ ] Honorarium / activity payment recap with configurable components and printable receipts.
+- [ ] Generate proposal budgets, simple invoices, receipts, and payment notes.
+- [ ] Export reports in spreadsheet and print-ready PDF formats.
+
+### Privacy & correctness requirements
+- [ ] Make formulas visible and editable; distinguish revenue, cash received, gross profit, operating profit, and net profit.
+- [ ] Warn users to include packaging, platform fees, transport, utilities, labor, waste, and other relevant costs when estimating HPP.
+- [ ] Do not describe this as tax, payroll, or regulated accounting software without the necessary jurisdiction-specific review.
+- [ ] Start with local-first storage and explicit export / backup; add accounts and cloud sync only after data protection is designed.
