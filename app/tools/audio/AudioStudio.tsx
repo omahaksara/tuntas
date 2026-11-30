@@ -94,12 +94,25 @@ export default function AudioStudio() {
 
   function moveTrack(direction: number) {
     if (!queue.length) return;
+    const resumeAfterChange = playing;
     let next = trackIndex + direction;
     if (shuffle && queue.length > 1 && direction > 0) {
       do { next = Math.floor(Math.random() * queue.length); } while (next === trackIndex);
     } else if (next >= queue.length) next = repeat ? 0 : queue.length - 1;
     else if (next < 0) next = repeat ? queue.length - 1 : 0;
+    if (next === trackIndex) return;
     loadTrack(queue[next], next);
+    if (resumeAfterChange) {
+      window.setTimeout(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        audio.playbackRate = speed;
+        void audio.play().then(() => setPlaying(true)).catch(() => {
+          setPlaying(false);
+          setMessage("Track berubah, tetapi browser menolak melanjutkan pemutaran. Tekan Putar.");
+        });
+      }, 0);
+    }
   }
 
   function handleEnded() {
