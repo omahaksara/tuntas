@@ -21,6 +21,8 @@ export default function AudioStudio() {
   const [repeat, setRepeat] = useState(false);
   const [shuffle, setShuffle] = useState(false);
   const [url, setUrl] = useState("");
+  const [urlInput, setUrlInput] = useState("");
+  const [remoteTitle, setRemoteTitle] = useState("");
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -77,9 +79,32 @@ export default function AudioStudio() {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     const nextUrl = URL.createObjectURL(next);
     urlRef.current = nextUrl;
-    setFile(next); setTrackIndex(index); setUrl(nextUrl); setPlaying(false);
+    setFile(next); setRemoteTitle(""); setTrackIndex(index); setUrl(nextUrl); setPlaying(false);
     setCurrentTime(0); setDuration(0);
     setMessage("Track siap. Tekan putar untuk mengaktifkan mixer.");
+  }
+
+  function loadRemoteAudio() {
+    const raw = urlInput.trim();
+    if (!raw) { setMessage("Tempel URL audio terlebih dahulu."); return; }
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("Gunakan URL HTTP atau HTTPS.");
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+      urlRef.current = null;
+      if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
+      setFile(null);
+      setQueue([]);
+      setTrackIndex(0);
+      setRemoteTitle(parsed.pathname.split("/").filter(Boolean).pop() || parsed.hostname);
+      setUrl(parsed.href);
+      setPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      setMessage("URL dimuat. Jika server mengizinkan CORS dan formatnya didukung, audio bisa diproses oleh mixer.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "URL audio tidak valid.");
+    }
   }
 
   function selectFiles(list: FileList | null) {
@@ -127,7 +152,7 @@ export default function AudioStudio() {
 
   async function ensureGraph() {
     const audio = audioRef.current;
-    if (!audio || !file) return null;
+    if (!audio || !url) return null;
     if (graphRef.current) {
       if (graphRef.current.context.state === "suspended") await graphRef.current.context.resume();
       return graphRef.current;
@@ -167,7 +192,7 @@ export default function AudioStudio() {
 
   async function togglePlayback() {
     const audio = audioRef.current;
-    if (!audio || !file) return;
+    if (!audio || !url) return;
     try {
       if (playing) { audio.pause(); setPlaying(false); return; }
       await ensureGraph();
@@ -249,11 +274,16 @@ export default function AudioStudio() {
       <section className="rounded-3xl border border-white/10 bg-[#111b22] p-4 shadow-2xl sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-black text-[#07110d] hover:bg-emerald-300">＋ Tambah ke playlist<input className="sr-only" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple onChange={e => selectFiles(e.target.files)} /></label>
-          <div className="min-w-0 flex-1 sm:px-3"><p className="truncate text-sm font-bold">{file?.name || "Belum ada file dipilih"}</p><p className="text-xs text-slate-400">{file ? (file.size / 1024 / 1024).toFixed(2) + " MB · " + (file.type || "Audio") : "MP3, WAV, M4A, OGG, FLAC (tergantung browser)"}</p></div>
+          <div className="min-w-0 flex-1 sm:px-3"><p className="truncate text-sm font-bold">{file?.name || remoteTitle || "Belum ada file dipilih"}</p><p className="text-xs text-slate-400">{file ? (file.size / 1024 / 1024).toFixed(2) + " MB · " + (file.type || "Audio") : remoteTitle ? "Audio dari URL online" : "MP3, WAV, M4A, OGG, FLAC (tergantung browser)"}</p></div>
           <button onClick={() => moveTrack(-1)} disabled={!queue.length} className="rounded-xl border border-white/15 px-3 py-3 text-sm disabled:opacity-30" aria-label="Track sebelumnya">|◀</button>
-          <button onClick={togglePlayback} disabled={!file} className="rounded-xl border border-emerald-300/40 px-6 py-3 text-sm font-black text-emerald-200 disabled:opacity-40">{playing ? "Ⅱ Jeda" : "▶ Putar"}</button><button onClick={() => moveTrack(1)} disabled={!queue.length} className="rounded-xl border border-white/15 px-3 py-3 text-sm disabled:opacity-30" aria-label="Track berikutnya">▶|</button>
+          <button onClick={togglePlayback} disabled={!url} className="rounded-xl border border-emerald-300/40 px-6 py-3 text-sm font-black text-emerald-200 disabled:opacity-40">{playing ? "Ⅱ Jeda" : "▶ Putar"}</button><button onClick={() => moveTrack(1)} disabled={!queue.length} className="rounded-xl border border-white/15 px-3 py-3 text-sm disabled:opacity-30" aria-label="Track berikutnya">▶|</button>
         </div>
-        <audio ref={audioRef} src={url || undefined} onLoadedMetadata={e => setDuration(e.currentTarget.duration || 0)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} onEnded={handleEnded} onError={() => setMessage("Browser tidak dapat membaca codec file ini. Coba MP3 atau WAV.")} className="hidden" />
+        <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+          <input value={urlInput} onChange={e => setUrlInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") loadRemoteAudio(); }} placeholder="Tempel URL langsung ke file MP3 / WAV / OGG..." aria-label="URL audio online" className="min-w-0 rounded-xl border border-white/10 bg-[#071015] px-3 py-3 text-sm text-slate-100 placeholder:text-slate-500" />
+          <button type="button" onClick={loadRemoteAudio} className="rounded-xl border border-emerald-300/30 px-4 py-3 text-sm font-bold text-emerald-200">Muat URL</button>
+        </div>
+        <p className="mt-2 text-[11px] leading-5 text-slate-500">Gunakan URL file audio langsung, bukan tautan halaman YouTube/Spotify. Server sumber harus mengizinkan CORS agar EQ dan rekaman dapat memproses audionya.</p>
+        <audio crossOrigin="anonymous" ref={audioRef} src={url || undefined} onLoadedMetadata={e => setDuration(e.currentTarget.duration || 0)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} onEnded={handleEnded} onError={() => setMessage("Browser tidak dapat membaca codec file ini. Coba MP3 atau WAV.")} className="hidden" />
         <div className="mt-4 flex items-center gap-3"><span className="w-10 text-right text-[11px] tabular-nums text-slate-400">{formatTime(currentTime)}</span><input aria-label="Posisi audio" className="min-w-0 flex-1 accent-emerald-400" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} onChange={e => { const value = Number(e.target.value); if (audioRef.current) audioRef.current.currentTime = value; setCurrentTime(value); }} disabled={!duration} /><span className="w-10 text-[11px] tabular-nums text-slate-400">{formatTime(duration)}</span><select aria-label="Kecepatan audio" value={speed} onChange={e => { const v = Number(e.target.value); setSpeed(v); if (audioRef.current) audioRef.current.playbackRate = v; }} className="rounded-lg border border-white/10 bg-[#071015] px-2 py-1.5 text-xs"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
         {queue.length > 0 && <div className="mt-4 rounded-xl border border-white/10 bg-[#0a141a] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold text-slate-300">Playlist · {queue.length} track</p><div className="flex gap-2"><button onClick={() => setShuffle(v => !v)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${shuffle ? "bg-emerald-400 text-[#07110d]" : "bg-white/10 text-slate-300"}`}>Acak {shuffle ? "ON" : "OFF"}</button><button onClick={() => setRepeat(v => !v)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${repeat ? "bg-emerald-400 text-[#07110d]" : "bg-white/10 text-slate-300"}`}>Ulang {repeat ? "ON" : "OFF"}</button></div></div>
