@@ -19,6 +19,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Perkecil File: hub pemilih alat sesuai jenis file.
 
 ### Perubahan terbaru
+- Laporan Laba Usaha: ringkasan omzet, HPP yang diketahui dari penjualan stok, laba kotor terhitung, pengeluaran operasional, dan estimasi laba operasional per bulan. Penjualan manual/riwayat lama tanpa snapshot HPP ditandai belum terhitung; pembelian stok otomatis dikecualikan dari biaya operasional untuk mencegah penghitungan ganda.
 - Audio Studio menerima URL audio langsung (HTTP/HTTPS). URL halaman YouTube/Spotify bukan file audio langsung; pemrosesan lintas domain membutuhkan CORS. Status perlu diuji pada browser/perangkat nyata.
 - Kolom angka kalkulator usaha dapat dikosongkan saat diedit dan dinormalisasi ke nol saat keluar dari kolom.
 
@@ -63,7 +64,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 ### D. Business & Finance
 1. Kalkulator HPP/laba multi-produk dengan biaya bahan, tenaga kerja, kemasan, overhead, diskon, pajak opsional, harga jual, margin, BEP. **MVP resep HPP per produk tersedia**; diskon, pajak, dan analisis BEP per resep masih perlu ditambahkan.
 2. Pembuat menu/katalog: nama produk, deskripsi, harga, kategori, foto, ekspor PDF/print.
-3. Pencatatan penjualan dan kas masuk/keluar, ringkasan periode, ekspor CSV. **MVP lokal sudah dibuat**; berikutnya perlu fitur edit transaksi, piutang/hutang opsional, dan laporan laba yang memperhitungkan HPP.
+3. Pencatatan penjualan dan kas masuk/keluar, ringkasan periode, ekspor CSV. **MVP lokal sudah dibuat**; laporan laba usaha MVP tersedia dengan HPP snapshot untuk penjualan stok baru. Berikutnya perlu edit transaksi, piutang/hutang opsional, dan laporan periode lanjutan.
 4. Stok dan pembelian: ledger stok, pembelian masuk, stok keluar, penyesuaian, pemasok, riwayat, dan peringatan stok minimum sudah tersedia pada MVP lokal; satuan multiproduk, multi-gudang, dan integrasi Buku Kas masih perlu dibangun.
 5. RAB sederhana: item, volume, satuan, harga, subtotal, pajak/contingency opsional, ekspor PDF.
 6. Keuangan kantor/usaha kecil: kategori anggaran, transaksi, saldo, laporan; data lokal sampai sinkronisasi tersedia.
