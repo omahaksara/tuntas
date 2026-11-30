@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const money = (value: number) => new Intl.NumberFormat("id-ID", {
   style: "currency", currency: "IDR", maximumFractionDigits: 0,
@@ -9,13 +9,24 @@ const money = (value: number) => new Intl.NumberFormat("id-ID", {
 function NumberField({ label, value, onChange, suffix, hint }: {
   label: string; value: number; onChange: (value: number) => void; suffix?: string; hint?: string;
 }) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => { setDraft(String(value)); }, [value]);
+
   return (
     <label className="block">
       <span className="text-sm font-bold">{label}</span>
       <div className="mt-2 flex overflow-hidden rounded-xl border border-ink/15 bg-white focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10">
         {suffix && <span className="flex items-center border-r border-ink/10 px-3 text-sm font-bold text-muted">{suffix}</span>}
-        <input type="number" min="0" step="any" value={value}
-          onChange={(event) => onChange(Math.max(0, Number(event.target.value) || 0))}
+        <input type="text" inputMode="decimal" value={draft}
+          onChange={(event) => {
+            const next = event.target.value.replace(/[^0-9.,]/g, "").replace(",", ".");
+            setDraft(next);
+            if (next !== "" && next !== ".") onChange(Math.max(0, Number(next) || 0));
+          }}
+          onBlur={() => {
+            if (!draft || draft === ".") { setDraft("0"); onChange(0); }
+            else { const normalized = String(Math.max(0, Number(draft) || 0)); setDraft(normalized); onChange(Number(normalized)); }
+          }}
           className="min-w-0 w-full bg-transparent px-3 py-3 text-sm outline-none" />
       </div>
       {hint && <span className="mt-1 block text-xs leading-5 text-muted">{hint}</span>}
