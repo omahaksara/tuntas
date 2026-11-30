@@ -15,7 +15,7 @@ export default function Home() {
     <header className="container flex h-20 items-center justify-between">
       <a href="/tuntas/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
       <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
-        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/audio/" className="hover:text-ink">Audio Studio</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
+        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/audio/" className="hover:text-ink">Audio Studio</a><a href="/tuntas/tools/kalender/" className="hover:text-ink">Kalender</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
       </nav>
       <a href="#tools" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Jelajahi tools</a>
     </header>
@@ -83,6 +83,18 @@ export default function Home() {
           <p className="mt-2 text-sm leading-6 text-muted">Pemutar audio dengan EQ 10-band, preset, master volume, stereo balance, compressor, spectrum analyzer, dan rekam output mixer. Diproses lokal di browser.</p>
         </div>
         <a href="/tuntas/tools/audio/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Audio Studio Pro →</a>
+      </div>
+    </section>
+
+
+    <section id="kalender" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Calendar & Productivity</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Agenda, tabungan, dan habit tracker.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Kelola agenda harian, target tabungan, challenge, olahraga, diet, konten, akademik, dan keuangan. Tersimpan lokal di browser.</p>
+        </div>
+        <a href="/tuntas/tools/kalender/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Kalender & Planner →</a>
       </div>
     </section>
 
