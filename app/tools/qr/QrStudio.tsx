@@ -85,7 +85,7 @@ export default function QrStudio() {
 
   return (
     <main className="container min-h-screen pb-20 pt-8 sm:pt-12">
-      <a href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-brand">← Kembali ke TUNTAS</a>
+      <a href="/tuntas/" className="inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-brand">← Kembali ke TUNTAS</a>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_.82fr] lg:items-start">
         <section>
           <p className="eyebrow">QR & Berbagi</p>
