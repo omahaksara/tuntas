@@ -84,7 +84,7 @@ export default function AudioStudio() {
 
   function selectFiles(list: FileList | null) {
     if (!list?.length) return;
-    const tracks = Array.from(list).filter(item => item.type.startsWith("audio/") || /\\.(mp3|wav|flac|m4a|ogg|aac|opus)$/i.test(item.name));
+    const tracks = Array.from(list).filter(item => item.type.startsWith("audio/") || /\.(mp3|wav|flac|m4a|ogg|aac|opus)$/i.test(item.name));
     if (!tracks.length) { setMessage("Tidak ada file audio yang dikenali browser."); return; }
     const merged = [...queue, ...tracks.filter(incoming => !queue.some(existing => existing.name === incoming.name && existing.size === incoming.size && existing.lastModified === incoming.lastModified))];
     setQueue(merged);
