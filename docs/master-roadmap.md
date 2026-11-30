@@ -10,9 +10,9 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Image Studio: crop, resize, konversi format.
 - Media Studio: video ke MP3, kompres/konversi video, trim (tergantung dukungan browser/perangkat).
 - Audio Studio Pro: pemutar file, playlist, EQ 10-band, preset, volume, pan, compressor, analyzer, rekam output WebM/Opus.
-- Usaha: estimasi biaya bahan/kemasan, harga jual, omzet, laba, margin, BEP.
+- Usaha: estimasi biaya bahan/kemasan, harga jual, omzet, laba, margin, BEP.\n- Kalkulator HPP: resep per produk dengan rincian bahan baku, hasil batch, tenaga kerja, kemasan, overhead, target margin, harga jual saran, backup JSON, dan pembaruan modal produk pada Katalog (lokal di browser).
 - Buku Kas & Penjualan: catat penjualan, pemasukan, pengeluaran, kategori, metode pembayaran, ringkasan bulanan, pencarian, ekspor CSV, dan backup/impor JSON (lokal di browser).
-- Menu & Katalog Produk: kelola produk/menu, kategori, deskripsi, harga jual, modal, laba kotor per unit, stok sederhana, status aktif, cetak katalog, ekspor CSV, dan backup/impor JSON (lokal di browser).
+- Menu & Katalog Produk: kelola produk/menu, kategori, deskripsi, harga jual, modal, laba kotor per unit, stok sederhana, status aktif, cetak katalog, ekspor CSV, dan backup/impor JSON (lokal di browser). Modal per unit dapat diperbarui dari resep HPP.
 - Stok & Pembelian: catat pembelian masuk, stok keluar/terjual, penyesuaian masuk/keluar, pemasok, catatan, riwayat, stok minimum per produk, ekspor CSV, dan backup JSON. Jumlah stok tersinkron dengan katalog pada browser yang sama. Pembelian/penjualan stok dapat otomatis membuat transaksi pengeluaran/penjualan di Buku Kas (opsional, lokal pada browser yang sama).
 - Workspace: tugas dan catatan lokal dengan backup JSON.
 - Kalender: ekspor seluruh agenda ke file iCalendar (.ics) untuk diimpor ke Google Calendar/aplikasi kalender lain; tautan tambah acara individual ke Google Calendar.
@@ -61,7 +61,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 13. **Ekosistem Google (rencana):** Google Tasks untuk tugas, Drive untuk backup file, Sheets untuk laporan keuangan/penjualan. Integrasi wajib memakai OAuth dengan scope minimal, persetujuan pengguna, dan backend aman; jangan simpan refresh token di frontend statis.
 
 ### D. Business & Finance
-1. Kalkulator HPP/laba multi-produk dengan biaya bahan, tenaga kerja, kemasan, overhead, diskon, pajak opsional, harga jual, margin, BEP.
+1. Kalkulator HPP/laba multi-produk dengan biaya bahan, tenaga kerja, kemasan, overhead, diskon, pajak opsional, harga jual, margin, BEP. **MVP resep HPP per produk tersedia**; diskon, pajak, dan analisis BEP per resep masih perlu ditambahkan.
 2. Pembuat menu/katalog: nama produk, deskripsi, harga, kategori, foto, ekspor PDF/print.
 3. Pencatatan penjualan dan kas masuk/keluar, ringkasan periode, ekspor CSV. **MVP lokal sudah dibuat**; berikutnya perlu fitur edit transaksi, piutang/hutang opsional, dan laporan laba yang memperhitungkan HPP.
 4. Stok dan pembelian: ledger stok, pembelian masuk, stok keluar, penyesuaian, pemasok, riwayat, dan peringatan stok minimum sudah tersedia pada MVP lokal; satuan multiproduk, multi-gudang, dan integrasi Buku Kas masih perlu dibangun.
@@ -71,7 +71,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 ## Urutan pengerjaan
 
 1. **Fondasi & stabilitas:** pastikan semua fitur aktif saat ini build/deploy, uji validasi input, penanganan file besar, dan aksesibilitas mobile.
-2. **MVP lokal tanpa biaya layanan:** Calendar & Daily Planner, pembuat menu/katalog, pencatatan kas/penjualan, perluasan kalkulator HPP, Live Sound calculators, Voice Cleaner DSP.
+2. **MVP lokal tanpa biaya layanan:** Calendar & Daily Planner, pembuat menu/katalog, pencatatan kas/penjualan, perluasan kalkulator HPP (diskon/pajak/BEP), Live Sound calculators, Voice Cleaner DSP.
 3. **Media lanjutan:** multitrack mixer, stabilizer, subtitle burn-in dan kompresi yang lebih baik.
 4. **Fitur model berat/tergantung provider:** karaoke source separation dan auto subtitle AI. Tentukan pilihan model/provider, biaya, privasi, batas ukuran, dan fallback sebelum rilis.
 
