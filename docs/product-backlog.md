@@ -159,3 +159,35 @@ The long-term product should feel like a practical "iLovePDF for everyday digita
 - [ ] Clearly show source attribution and permissions; do not record/export copyrighted mixes unless the user has the necessary rights.
 
 **Technical note:** vocal separation and advanced effects need significant processing. Start with an isolated server-side worker or a vetted browser/WASM model after mobile-device benchmarks. Keep uploads private, set strict limits, delete temporary files automatically, and never overwrite source tracks.
+
+
+## 9. Creator & Affiliate Studio
+
+Prioritize practical tools for affiliate creators, short-video sellers, educators, and people recording content on phones.
+
+### Voice & Audio Cleanup
+- [ ] Voice denoise: reduce steady background noise such as fan, hiss, and room noise.
+- [ ] Voice isolation: emphasize speech while reducing surrounding sounds, with a strength control.
+- [ ] Voice enhancement: EQ, clarity/presence, de-essing, and loudness normalization presets.
+- [ ] Remove hum / hiss where feasible; avoid promising perfect restoration.
+- [ ] Voice stabilizer: consistent perceived loudness across a recording using compression and normalization, with limiter protection.
+- [ ] Remove long silences and trim pauses (user-controlled thresholds and preview).
+- [ ] Export cleaned audio while preserving the original.
+
+### Video Stabilizer & Creator Video Tools
+- [ ] Video stabilization: reduce handheld camera shake with adjustable strength and crop trade-off preview.
+- [ ] Voice/audio cleanup for video: denoise, normalize dialogue, and reduce clipping where possible.
+- [ ] Auto subtitles / speech-to-text with editable transcript and export to SRT/VTT.
+- [ ] Burn subtitles into video with font, position, size, and safe-area controls.
+- [ ] Resize/crop for 9:16, 1:1, and 16:9 platforms.
+- [ ] Compress and export presets for TikTok, Reels, Shorts, WhatsApp, and general sharing.
+- [ ] Trim, join clips, mute, replace audio, and add a user-provided voice-over or music track.
+- [ ] Thumbnail / cover-frame selection and simple watermark / logo overlay.
+- [ ] Batch export with clear limits and original-vs-output comparison.
+
+### Creator workflow
+- [ ] A simple workflow: upload clip → stabilize → clean voice → subtitles → resize → compress → export.
+- [ ] Provide one-tap presets for common creator workflows, but expose advanced controls when needed.
+- [ ] Show estimated output size, resolution, frame rate, processing status, and quality trade-offs.
+- [ ] Keep processing local in the browser when practical; use isolated workers for heavier video stabilization, denoise, and speech recognition.
+- [ ] Never imply that loudness normalization repairs clipped/distorted audio or that stabilization can recover detail absent from the source.
