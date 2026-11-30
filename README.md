@@ -6,7 +6,7 @@ TUNTAS is an Indonesia-first, mobile-first productivity workspace that brings do
 
 ## Product direction
 
-The first release focuses on reducing repetitive manual work. The initial product slice is Document Studio, followed by lightweight utilities such as QR generation. Education workflows and AI assistance are planned as later modules.
+The current static release includes PDF operations, QR generation, image processing, a browser-based media studio, a business calculator, and a local-first personal workspace. Education workflows and a real AI provider integration remain future modules.
 
 ### MVP principles
 
@@ -56,7 +56,7 @@ npm run dev
 
 ## Status
 
-This repository currently contains the initial product foundation. Document conversion, OCR, authentication, storage, billing, and AI providers are not yet implemented or connected.
+Current working modules: PDF merge/extract/rotate, QR generation, image resize/crop/format conversion, media conversion and trimming (browser codec support varies), business cost/profit estimates, and a local-first task and notes workspace. The workspace stores data only in the current browser and offers JSON backup/import. Cloud sync, accounts, OCR, full Office conversion, billing, and a real AI model/provider are not yet connected.
 
 ## Privacy and security
 
