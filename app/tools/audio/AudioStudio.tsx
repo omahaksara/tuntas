@@ -188,18 +188,43 @@ export default function AudioStudio() {
     const g = graphRef.current;
     if (!g) { setMessage("Putar audio terlebih dahulu sebelum merekam hasil mixing."); return; }
     if (typeof MediaRecorder === "undefined") { setMessage("Perekaman hasil tidak didukung browser ini."); return; }
-    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+    const supported = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find(type => MediaRecorder.isTypeSupported(type));
+    const mime = supported || "";
     chunksRef.current = [];
-    const recorder = new MediaRecorder(g.recorderDestination.stream, { mimeType: mime });
-    recorder.ondataavailable = e => { if (e.data.size) chunksRef.current.push(e.data); };
-    recorder.onstop = () => {
-      const blob = new Blob(chunksRef.current, { type: mime });
-      const downloadUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = downloadUrl; a.download = "tuntas-audio-mix.webm"; a.click();
-      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-      setRecording(false); setMessage("Hasil mixing berhasil diekspor sebagai WebM/Opus.");
-    };
-    recorderRef.current = recorder; recorder.start(); setRecording(true); setMessage("Merekam keluaran mixer. Tekan berhenti untuk mengunduh.");
+    try {
+      const recorder = mime
+        ? new MediaRecorder(g.recorderDestination.stream, { mimeType: mime })
+        : new MediaRecorder(g.recorderDestination.stream);
+      const outputType = recorder.mimeType || mime || "audio/webm";
+      recorder.ondataavailable = e => { if (e.data.size) chunksRef.current.push(e.data); };
+      recorder.onerror = () => {
+        setRecording(false);
+        setMessage("Perekaman gagal. Browser/perangkat mungkin tidak mendukung format rekaman ini.");
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: outputType });
+        if (!blob.size) {
+          setRecording(false);
+          setMessage("Rekaman kosong. Pastikan audio sedang diputar lalu coba lagi.");
+          return;
+        }
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = outputType.includes("ogg") ? "tuntas-audio-mix.ogg" : "tuntas-audio-mix.webm";
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
+        setRecording(false);
+        setMessage("Hasil mixing berhasil diekspor. Format: " + outputType + ".");
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+      setMessage("Merekam keluaran mixer. Tekan berhenti untuk mengunduh.");
+    } catch (error) {
+      setRecording(false);
+      setMessage(error instanceof Error ? "Tidak bisa memulai rekaman: " + error.message : "Browser gagal memulai perekaman.");
+    }
   }
 
   return <main className="min-h-screen bg-[#080e12] px-3 py-5 text-slate-100 sm:px-6 sm:py-8">
