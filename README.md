@@ -30,18 +30,16 @@ The stack is a proposed foundation, not a claim that these services are already 
 ## Repository layout
 
 ```text
-apps/web/                 Main web application
-modules/document-studio/  Document workflows and UI
-modules/utilities/        QR and small productivity tools
-modules/automation/       Reusable multi-step workflows
-modules/education/        Education and assessment workflows
-modules/ai-workspace/     AI-assisted tasks
-packages/shared/          Shared types and utilities
-packages/ui/              Shared UI components
-services/document-worker/ Isolated document processing
-supabase/                 Future database schema and policies
+app/                      Next.js App Router application
+  layout.tsx              Global layout and metadata
+  page.tsx                Initial product landing page
+  globals.css             Global styles and Tailwind layers
 docs/                     Product and architecture decisions
+README.md                 Product overview and setup
+SECURITY.md               Security baseline and release requirements
 ```
+
+The modular directories for document processing, utilities, education, automation, and workers will be introduced as their first working features are implemented. This avoids creating empty folders that imply functionality that does not exist yet.
 
 ## Local development
 
