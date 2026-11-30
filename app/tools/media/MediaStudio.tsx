@@ -15,7 +15,7 @@ type FFmpegInstance = {
 
 const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
 const formatBytes = (n: number) => n < 1024 * 1024 ? (n / 1024).toFixed(0) + " KB" : (n / 1024 / 1024).toFixed(2) + " MB";
-const safeName = (name: string) => name.replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 48) || "media";
+const safeName = (name: string) => name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 48) || "media";
 const seconds = (value: string) => {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : 0;
