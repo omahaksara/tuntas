@@ -5,7 +5,7 @@ const plannedTools = [
   { number: "04", title: "Word ↔ PDF & kompresi", description: "Konversi Office dan optimasi ukuran dokumen.", status: "Tahap berikutnya" }
 ];
 const laterModules = [
-  { title: "Education Studio", description: "Alur kerja soal, penilaian, dan administrasi pendidikan." },
+  { title: "Creator Studio", description: "Alat bantu produksi konten dan materi promosi." },
   { title: "Otomasi kerja", description: "Ulangi proses rutin dengan template dan pemrosesan batch." },
   { title: "AI Workspace", description: "Bantu memahami dokumen, menulis, dan menyelesaikan pekerjaan." }
 ];
@@ -15,7 +15,7 @@ export default function Home() {
     <header className="container flex h-20 items-center justify-between">
       <a href="/tuntas/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
       <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
-        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
+        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/audio/" className="hover:text-ink">Audio Studio</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
       </nav>
       <a href="#tools" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Jelajahi tools</a>
     </header>
@@ -75,6 +75,17 @@ export default function Home() {
       </div>
     </section>
 
+    <section id="audio-studio" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Audio Studio Pro · Player & Mixer</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Dengarkan, atur equalizer, dan mixing audio.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Pemutar audio dengan EQ 10-band, preset, master volume, stereo balance, compressor, spectrum analyzer, dan rekam output mixer. Diproses lokal di browser.</p>
+        </div>
+        <a href="/tuntas/tools/audio/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Audio Studio Pro →</a>
+      </div>
+    </section>
+
     <section id="workspace" className="container scroll-mt-8 py-12">
       <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div className="max-w-2xl">
@@ -113,7 +124,7 @@ export default function Home() {
       <div className="mt-7 grid gap-3 sm:grid-cols-2">{laterModules.map((module,index) => <article key={module.title} className="rounded-2xl border border-ink/10 bg-white/55 p-5"><p className="text-xs font-black text-brand">0{index+1} / RENCANA</p><h3 className="mt-3 text-lg font-extrabold">{module.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{module.description}</p></article>)}</div>
     </section>
 
-    <section id="tentang" className="container scroll-mt-8 pt-12"><div className="rounded-[2rem] bg-ink px-6 py-10 text-white sm:px-10 sm:py-14"><p className="text-xs font-extrabold tracking-[.16em] text-[#9ed5b7]">TUNTAS / OUR PROMISE</p><h2 className="mt-4 max-w-2xl text-3xl font-black tracking-[-0.05em] sm:text-5xl">Teknologi seharusnya mengurangi kerja manual, bukan menambah kerumitan.</h2><p className="mt-5 max-w-xl text-sm leading-7 text-white/65">TUNTAS dimulai dari kebutuhan nyata: dokumen, pendidikan, usaha, dan pekerjaan kreatif. Setiap fitur harus benar-benar membantu menyelesaikan tugas.</p></div></section>
+    <section id="tentang" className="container scroll-mt-8 pt-12"><div className="rounded-[2rem] bg-ink px-6 py-10 text-white sm:px-10 sm:py-14"><p className="text-xs font-extrabold tracking-[.16em] text-[#9ed5b7]">TUNTAS / OUR PROMISE</p><h2 className="mt-4 max-w-2xl text-3xl font-black tracking-[-0.05em] sm:text-5xl">Teknologi seharusnya mengurangi kerja manual, bukan menambah kerumitan.</h2><p className="mt-5 max-w-xl text-sm leading-7 text-white/65">TUNTAS dimulai dari kebutuhan nyata: dokumen, produktivitas pribadi, usaha, dan pekerjaan kreatif. Setiap fitur harus benar-benar membantu menyelesaikan tugas.</p></div></section>
     <footer className="container flex flex-col gap-2 pt-12 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} TUNTAS. Dibuat untuk bikin kerja lebih ringan.</span><span>Independent project · Terpisah dari aplikasi undangan Omah Aksara.</span></footer>
   </main>;
 }
