@@ -41,6 +41,10 @@ SECURITY.md               Security baseline and release requirements
 
 The modular directories for document processing, utilities, education, automation, and workers will be introduced as their first working features are implemented. This avoids creating empty folders that imply functionality that does not exist yet.
 
+## Product backlog
+
+See [docs/product-backlog.md](docs/product-backlog.md) for the saved roadmap of PDF, image compression/conversion, photo enhancement, transparent signature PNG, and office productivity tools. Backlog items are plans, not active features.
+
 ## Local development
 
 Requirements: Node.js 20 or newer and npm.
