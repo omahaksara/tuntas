@@ -138,3 +138,24 @@ Avoid promising to recover detail that is absent from a blurry or low-resolution
 ## 7. Additional positioning
 
 The long-term product should feel like a practical "iLovePDF for everyday digital work": quick, mobile-friendly tools for documents, images, signatures, video, and audio. Keep the interface organized by task and audience rather than exposing a long unstructured directory of tools.
+
+
+## 8. Karaoke & Online Audio Mixer
+
+### Karaoke / Vocal tools
+- [ ] MP3-to-karaoke: separate vocals from accompaniment from an audio file the user uploads and is authorized to process.
+- [ ] Export instrumental and vocal-only tracks separately.
+- [ ] Provide strength / separation presets and explain that results depend on the original mix; artifacts and leftover vocals are possible.
+- [ ] Support common input/output formats and sensible duration / file-size limits.
+- [ ] Add a simple lyric/timing workspace later, without promising automatic lyric accuracy.
+
+### Online Audio Mixer
+- [ ] Build a browser-based mixer for authorized audio sources and user-uploaded tracks.
+- [ ] Allow multiple tracks, independent volume, mute/solo, pan, play/pause, seek, and synchronized playback.
+- [ ] Add basic effects later: EQ, reverb, delay, compressor, and master volume, with mobile-friendly controls.
+- [ ] Explore playback of YouTube content through the official YouTube embedded player / supported API, subject to YouTube player terms and technical restrictions.
+- [ ] Treat YouTube as an embedded playback source only: do not extract its audio stream, bypass ads, download/rip tracks, or promise that arbitrary YouTube links can be mixed as raw audio.
+- [ ] For true multi-track mixing and effects, prefer user-uploaded files or providers that explicitly authorize audio access. Embedded third-party players may restrict direct access to audio, synchronization, seeking, and effects.
+- [ ] Clearly show source attribution and permissions; do not record/export copyrighted mixes unless the user has the necessary rights.
+
+**Technical note:** vocal separation and advanced effects need significant processing. Start with an isolated server-side worker or a vetted browser/WASM model after mobile-device benchmarks. Keep uploads private, set strict limits, delete temporary files automatically, and never overwrite source tracks.
