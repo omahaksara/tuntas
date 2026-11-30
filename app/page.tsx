@@ -51,6 +51,18 @@ export default function Home() {
       <p className="mt-4 text-xs text-muted">Gabung, ekstrak, dan rotasi PDF sudah aktif dan diproses langsung di browser. Konversi Word dan kompresi lanjutan menyusul.</p>
     </section>
 
+
+    <section id="perkecil-file" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">File Tools · All in One</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Satu pintu untuk mengenali dan mengecilkan file.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Pilih gambar, PDF, audio, atau video. TUNTAS mengenali format dan mengarahkan ke alat yang sesuai. Dukungan tiap format ditampilkan dengan jelas.</p>
+        </div>
+        <a href="/tuntas/tools/kompres/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Perkecil File →</a>
+      </div>
+    </section>
+
     <section id="qr-berbagi" className="container scroll-mt-8 py-12">
       <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div className="max-w-2xl">
