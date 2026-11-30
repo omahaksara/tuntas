@@ -62,9 +62,6 @@ export default function ScanDokumen() {
     streamRef.current?.getTracks().forEach(track => track.stop());
   }, []);
 
-  useEffect(() => () => {
-    pages.forEach(page => URL.revokeObjectURL(page.url));
-  }, [pages]);
 
   async function startCamera() {
     setError(""); setMessage("");
@@ -116,6 +113,8 @@ export default function ScanDokumen() {
   }
 
   function removePage(id: string) {
+    const target = pages.find(page => page.id === id);
+    if (target) URL.revokeObjectURL(target.url);
     setPages(current => current.filter(page => page.id !== id));
   }
 
