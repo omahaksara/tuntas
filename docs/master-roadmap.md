@@ -14,7 +14,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Buku Kas & Penjualan: catat penjualan, pemasukan, pengeluaran, kategori, metode pembayaran, ringkasan bulanan, pencarian, ekspor CSV, dan backup/impor JSON (lokal di browser).
 - Menu & Katalog Produk: kelola produk/menu, kategori, deskripsi, harga jual, modal, laba kotor per unit, stok sederhana, status aktif, cetak katalog, ekspor CSV, dan backup/impor JSON (lokal di browser). Modal per unit dapat diperbarui dari resep HPP.
 - Stok & Pembelian: catat pembelian masuk, stok keluar/terjual, penyesuaian masuk/keluar, pemasok, catatan, riwayat, stok minimum per produk, ekspor CSV, dan backup JSON. Jumlah stok tersinkron dengan katalog pada browser yang sama. Pembelian/penjualan stok dapat otomatis membuat transaksi pengeluaran/penjualan di Buku Kas (opsional, lokal pada browser yang sama).
-- Workspace: tugas dan catatan lokal dengan backup JSON.
+- RAB Sederhana: rincian item, volume, satuan, harga satuan, subtotal, cadangan, pajak, cetak/simpan PDF, ekspor CSV, dan backup/impor JSON (lokal di browser).\n- Laporan Laba Usaha: ringkasan omzet, HPP yang diketahui dari penjualan stok, laba kotor terhitung, pengeluaran operasional, dan estimasi laba operasional per bulan. Penjualan manual/riwayat lama tanpa snapshot HPP ditandai belum terhitung; pembelian stok otomatis dikecualikan dari biaya operasional untuk mencegah penghitungan ganda.\n- Workspace: tugas dan catatan lokal dengan backup JSON.
 - Kalender: ekspor seluruh agenda ke file iCalendar (.ics) untuk diimpor ke Google Calendar/aplikasi kalender lain; tautan tambah acara individual ke Google Calendar.
 - Perkecil File: hub pemilih alat sesuai jenis file.
 
@@ -66,7 +66,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 2. Pembuat menu/katalog: nama produk, deskripsi, harga, kategori, foto, ekspor PDF/print.
 3. Pencatatan penjualan dan kas masuk/keluar, ringkasan periode, ekspor CSV. **MVP lokal sudah dibuat**; laporan laba usaha MVP tersedia dengan HPP snapshot untuk penjualan stok baru. Berikutnya perlu edit transaksi, piutang/hutang opsional, dan laporan periode lanjutan.
 4. Stok dan pembelian: ledger stok, pembelian masuk, stok keluar, penyesuaian, pemasok, riwayat, dan peringatan stok minimum sudah tersedia pada MVP lokal; satuan multiproduk, multi-gudang, dan integrasi Buku Kas masih perlu dibangun.
-5. RAB sederhana: item, volume, satuan, harga, subtotal, pajak/contingency opsional, ekspor PDF.
+5. RAB sederhana: **MVP tersedia** — item, volume, satuan, harga, subtotal, pajak/contingency, ekspor CSV, dan cetak/simpan PDF. Template proyek dan tanda tangan digital masih rencana.
 6. Keuangan kantor/usaha kecil: kategori anggaran, transaksi, saldo, laporan; data lokal sampai sinkronisasi tersedia.
 
 ## Urutan pengerjaan
