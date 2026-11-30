@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 type QrMode = "url" | "whatsapp" | "text";
 
 function normalizeWhatsAppNumber(value: string) {
-  let digits = value.replace(/\\D/g, "");
+  let digits = value.replace(/\D/g, "");
   if (digits.startsWith("0")) digits = "62" + digits.slice(1);
   else if (digits.startsWith("8")) digits = "62" + digits;
   return digits;
@@ -23,7 +23,7 @@ export default function QrStudio() {
   const payload = useMemo(() => {
     if (mode === "whatsapp") {
       const number = normalizeWhatsAppNumber(value);
-      if (!/^\\d{8,15}$/.test(number)) return "";
+      if (!/^\d{8,15}$/.test(number)) return "";
       const params = new URLSearchParams();
       if (message.trim()) params.set("text", message.trim());
       return `https://wa.me/${number}${params.size ? `?${params.toString()}` : ""}`;
