@@ -12,6 +12,7 @@ Dokumen ini mencatat seluruh ide produk yang dimasukkan untuk TUNTAS. Status "Re
 - Audio Studio Pro: pemutar file, playlist, EQ 10-band, preset, volume, pan, compressor, analyzer, rekam output WebM/Opus.
 - Usaha: estimasi biaya bahan/kemasan, harga jual, omzet, laba, margin, BEP.
 - Buku Kas & Penjualan: catat penjualan, pemasukan, pengeluaran, kategori, metode pembayaran, ringkasan bulanan, pencarian, ekspor CSV, dan backup/impor JSON (lokal di browser).
+- Menu & Katalog Produk: kelola produk/menu, kategori, deskripsi, harga jual, modal, laba kotor per unit, stok sederhana, status aktif, cetak katalog, ekspor CSV, dan backup/impor JSON (lokal di browser).
 - Workspace: tugas dan catatan lokal dengan backup JSON.
 - Kalender: ekspor seluruh agenda ke file iCalendar (.ics) untuk diimpor ke Google Calendar/aplikasi kalender lain; tautan tambah acara individual ke Google Calendar.
 - Perkecil File: hub pemilih alat sesuai jenis file.
