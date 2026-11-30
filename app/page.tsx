@@ -5,7 +5,6 @@ const plannedTools = [
   { number: "04", title: "Word ↔ PDF & kompresi", description: "Konversi Office dan optimasi ukuran dokumen.", status: "Tahap berikutnya" }
 ];
 const laterModules = [
-  { title: "QR & tautan", description: "QR dari link, nomor WhatsApp, teks, dan kebutuhan praktis lainnya." },
   { title: "Education Studio", description: "Alur kerja soal, penilaian, dan administrasi pendidikan." },
   { title: "Otomasi kerja", description: "Ulangi proses rutin dengan template dan pemrosesan batch." },
   { title: "AI Workspace", description: "Bantu memahami dokumen, menulis, dan menyelesaikan pekerjaan." }
@@ -50,6 +49,17 @@ export default function Home() {
         {plannedTools.map(tool => <article key={tool.number} className="surface rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-brand/30"><div className="flex items-start justify-between gap-4"><span className="text-xs font-black text-brand/60">{tool.number}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${tool.status === "Aktif" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>{tool.status}</span></div><h3 className="mt-5 text-lg font-extrabold">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{tool.description}</p>{"href" in tool && <a href={tool.href} className="mt-4 inline-flex text-xs font-extrabold text-brand hover:underline">Gunakan tool <span className="ml-1">→</span></a>}</article>)}
       </div>
       <p className="mt-4 text-xs text-muted">Gabung, ekstrak, dan rotasi PDF sudah aktif dan diproses langsung di browser. Konversi Word dan kompresi lanjutan menyusul.</p>
+    </section>
+
+    <section id="qr-berbagi" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">QR & Berbagi · Sudah tersedia</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Buat QR tanpa aplikasi tambahan.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Buat QR dari tautan, nomor WhatsApp dengan pesan otomatis, atau teks. Hasil bisa langsung diunduh sebagai PNG.</p>
+        </div>
+        <a href="/tools/qr" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka QR Generator →</a>
+      </div>
     </section>
 
     <section id="rencana" className="container scroll-mt-8 py-12">
