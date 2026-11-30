@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { PDFDocument, degrees } from "pdf-lib";
 
-type Mode = "merge" | "extract" | "rotate";
+type Mode = "merge" | "extract" | "rotate" | "organize";
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const MAX_FILES = 10;
 
@@ -30,6 +30,26 @@ function parsePageRanges(value: string, pageCount: number) {
   return [...selected].sort((a, b) => a - b);
 }
 
+function parsePageOrder(value: string, pageCount: number) {
+  const ordered: number[] = [];
+  const seen = new Set<number>();
+  const parts = value.split(",").map((part) => part.trim()).filter(Boolean);
+  if (!parts.length) throw new Error("Masukkan urutan halaman, contoh: 3,1,2.");
+  for (const part of parts) {
+    const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part);
+    if (!match) throw new Error("Format urutan tidak valid. Gunakan contoh 3,1,4-6.");
+    const start = Number(match[1]);
+    const end = Number(match[2] ?? match[1]);
+    if (start < 1 || end < start || end > pageCount) throw new Error("Nomor halaman harus antara 1 dan " + pageCount + ".");
+    for (let page = start; page <= end; page += 1) {
+      if (seen.has(page)) throw new Error("Halaman " + page + " tercantum lebih dari sekali.");
+      seen.add(page);
+      ordered.push(page - 1);
+    }
+  }
+  return ordered;
+}
+
 function downloadPdf(bytes: Uint8Array, filename: string) {
   const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
@@ -46,6 +66,7 @@ export default function PdfStudio() {
   const [mode, setMode] = useState<Mode>("merge");
   const [files, setFiles] = useState<File[]>([]);
   const [ranges, setRanges] = useState("1-1");
+  const [pageOrder, setPageOrder] = useState("");
   const [rotation, setRotation] = useState("90");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -61,6 +82,7 @@ export default function PdfStudio() {
     setPageCount(null);
     setFiles([]);
     setRanges("1-1");
+    setPageOrder("");
   }
 
   function selectFiles(list: FileList | null) {
@@ -82,6 +104,14 @@ export default function PdfStudio() {
     }
     setFiles(selected);
     setPageCount(null);
+    setPageOrder("");
+    if (mode === "organize" && selected.length === 1) {
+      void selected[0].arrayBuffer().then(buffer => PDFDocument.load(buffer)).then(doc => {
+        const count = doc.getPageCount();
+        setPageCount(count);
+        setPageOrder(Array.from({ length: count }, (_, i) => String(i + 1)).join(","));
+      }).catch(() => setError("PDF tidak dapat dibaca. Pastikan file tidak rusak atau terenkripsi."));
+    }
   }
 
   async function run() {
@@ -124,7 +154,7 @@ export default function PdfStudio() {
           const bytes = await output.save();
           downloadPdf(bytes, "tuntas-hasil-ekstrak.pdf");
           setSuccess(indices.length + " halaman berhasil diekstrak.");
-        } else {
+        } else if (mode === "rotate") {
           const angle = Number(rotation);
           if (![90, 180, 270].includes(angle)) throw new Error("Pilih rotasi 90°, 180°, atau 270°.");
           source.getPages().forEach((page) => {
@@ -133,6 +163,15 @@ export default function PdfStudio() {
           const bytes = await source.save();
           downloadPdf(bytes, "tuntas-rotasi.pdf");
           setSuccess(count + " halaman berhasil diputar " + angle + "°.");
+        } else {
+          const indices = parsePageOrder(pageOrder, count);
+          if (!indices.length) throw new Error("Pilih setidaknya satu halaman.");
+          const output = await PDFDocument.create();
+          const pages = await output.copyPages(source, indices);
+          pages.forEach((page) => output.addPage(page));
+          const bytes = await output.save();
+          downloadPdf(bytes, "tuntas-urutan-halaman.pdf");
+          setSuccess(indices.length + " halaman berhasil disusun ulang. Halaman yang tidak dicantumkan dihapus dari hasil.");
         }
       }
     } catch (cause) {
@@ -151,6 +190,7 @@ export default function PdfStudio() {
     { id: "merge", title: "Gabung PDF", description: "Satukan beberapa file PDF." },
     { id: "extract", title: "Ekstrak halaman", description: "Ambil halaman yang diperlukan." },
     { id: "rotate", title: "Putar halaman", description: "Rotasi seluruh halaman PDF." },
+    { id: "organize", title: "Atur halaman", description: "Susun urutan atau hapus halaman." },
   ];
 
   return (
@@ -164,7 +204,7 @@ export default function PdfStudio() {
         <p className="eyebrow">Document Studio</p>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.06em] sm:text-5xl">Atur PDF tanpa ribet.</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
-          Gabungkan dokumen, ambil halaman tertentu, atau putar halaman PDF. File diproses langsung di browser dan tidak diunggah ke server TUNTAS.
+          Gabungkan dokumen, ambil halaman, putar, susun ulang, atau hapus halaman PDF. File diproses langsung di browser dan tidak diunggah ke server TUNTAS.
         </p>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -216,6 +256,14 @@ export default function PdfStudio() {
             </div>
           )}
 
+          {mode === "organize" && (
+            <div className="mt-5">
+              <label htmlFor="page-order" className="text-sm font-bold">Urutan halaman hasil</label>
+              <input id="page-order" value={pageOrder} onChange={(event) => setPageOrder(event.target.value)} placeholder="Contoh: 3,1,2,5-7" className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/10" />
+              <p className="mt-1 text-xs leading-5 text-muted">Tulis nomor halaman sesuai urutan hasil. Contoh 3,1,2 akan memindahkan halaman 3 ke depan. Halaman yang tidak ditulis akan dihapus dari hasil akhir.{pageCount ? " Total halaman sumber: " + pageCount + "." : ""}</p>
+            </div>
+          )}
+
           {mode === "rotate" && (
             <div className="mt-5">
               <label htmlFor="rotation" className="text-sm font-bold">Putar searah jarum jam</label>
@@ -229,7 +277,7 @@ export default function PdfStudio() {
           {success && <p role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">{success}</p>}
 
           <button type="button" disabled={busy || !files.length} onClick={run} className="mt-6 flex w-full items-center justify-center rounded-full bg-brand px-6 py-4 text-sm font-extrabold text-white transition hover:bg-[#12573f] disabled:cursor-not-allowed disabled:opacity-45">
-            {busy ? "Sedang memproses..." : mode === "merge" ? "Gabungkan PDF" : mode === "extract" ? "Ekstrak halaman" : "Putar PDF"}
+            {busy ? "Sedang memproses..." : mode === "merge" ? "Gabungkan PDF" : mode === "extract" ? "Ekstrak halaman" : mode === "organize" ? "Terapkan urutan halaman" : "Putar PDF"}
           </button>
           <p className="mt-3 text-center text-[11px] leading-5 text-muted">Proses berlangsung di perangkat ini. Jangan tutup tab sampai unduhan dimulai.</p>
         </section>
