@@ -220,7 +220,7 @@ export default function AudioStudio() {
         {queue.length > 0 && <div className="mt-4 rounded-xl border border-white/10 bg-[#0a141a] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold text-slate-300">Playlist · {queue.length} track</p><div className="flex gap-2"><button onClick={() => setShuffle(v => !v)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${shuffle ? "bg-emerald-400 text-[#07110d]" : "bg-white/10 text-slate-300"}`}>Acak {shuffle ? "ON" : "OFF"}</button><button onClick={() => setRepeat(v => !v)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${repeat ? "bg-emerald-400 text-[#07110d]" : "bg-white/10 text-slate-300"}`}>Ulang {repeat ? "ON" : "OFF"}</button></div></div>
           <div className="max-h-36 space-y-1 overflow-y-auto">{queue.map((track, index) => <button key={index + track.name} onClick={() => loadTrack(track, index)} className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs ${index === trackIndex ? "bg-emerald-400/15 text-emerald-200" : "text-slate-400 hover:bg-white/5"}`}><span className="min-w-0 truncate">{index + 1}. {track.name}</span><span className="shrink-0">{index === trackIndex ? "NOW PLAYING" : (track.size / 1024 / 1024).toFixed(1) + " MB"}</span></button>)}</div>
-        </div>
+        </div>}
         <canvas ref={canvasRef} width="900" height="140" className="mt-5 h-28 w-full rounded-xl bg-[#071015]" />
         <p className="mt-2 min-h-5 text-xs text-emerald-200" aria-live="polite">{message}</p>
       </section>
