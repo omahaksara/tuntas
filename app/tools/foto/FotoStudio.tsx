@@ -27,7 +27,7 @@ export default function FotoStudio() {
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
 
   function chooseFile(next: File | undefined) {
-    setError(""); setResult(null); setSourceDimensions(null); setOutputDimensions(null);
+    setError(""); setFile(null); setResult(null); setSourceDimensions(null); setOutputDimensions(null);
     if (!next) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(next.type)) { setError("Gunakan gambar JPG, PNG, atau WebP."); return; }
     if (next.size > 20 * 1024 * 1024) { setError("Ukuran file maksimal 20 MB untuk proses di browser."); return; }
