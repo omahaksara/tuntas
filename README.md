@@ -2,11 +2,11 @@
 
 **Kerjaan digital, beres.**
 
-TUNTAS is an Indonesia-first, mobile-first productivity workspace that brings document tools, practical utilities, education workflows, and automation into one place.
+TUNTAS is an Indonesia-first, mobile-first productivity workspace that brings document tools, practical utilities, creator workflows, business tools, and automation into one place.
 
 ## Product direction
 
-The current static release includes PDF operations, QR generation, image processing, a browser-based media studio, a business calculator, and a local-first personal workspace. Education workflows and a real AI provider integration remain future modules.
+The current static release includes PDF operations, QR generation, image processing, a browser-based media studio, Audio Studio Pro with a 10-band equalizer and mixer, a business calculator, and a local-first personal workspace. Education workflows and a real AI provider integration remain future modules.
 
 ### MVP principles
 
@@ -39,7 +39,7 @@ README.md                 Product overview and setup
 SECURITY.md               Security baseline and release requirements
 ```
 
-The modular directories for document processing, utilities, education, automation, and workers will be introduced as their first working features are implemented. This avoids creating empty folders that imply functionality that does not exist yet.
+The modular directories for document processing, utilities, creator, business, automation, and workers will be introduced as their first working features are implemented. This avoids creating empty folders that imply functionality that does not exist yet.
 
 ## Product backlog
 
@@ -56,7 +56,7 @@ npm run dev
 
 ## Status
 
-Current working modules: PDF merge/extract/rotate, QR generation, image resize/crop/format conversion, media conversion and trimming (browser codec support varies), business cost/profit estimates, and a local-first task and notes workspace. The workspace stores data only in the current browser and offers JSON backup/import. Cloud sync, accounts, OCR, full Office conversion, billing, and a real AI model/provider are not yet connected.
+Current working modules: PDF merge/extract/rotate, QR generation, image resize/crop/format conversion, media conversion and trimming (browser codec support varies), audio playback with 10-band EQ, stereo mixer, compressor, spectrum analyzer, and WebM/Opus output recording, business cost/profit estimates, and a local-first task and notes workspace. The workspace stores data only in the current browser and offers JSON backup/import. Cloud sync, accounts, OCR, full Office conversion, billing, and a real AI model/provider are not yet connected.
 
 ## Privacy and security
 
