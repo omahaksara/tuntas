@@ -63,7 +63,7 @@ export default function MediaStudio() {
       engine.on("log", ({ message }) => {
         if (message && /error|invalid|failed/i.test(message)) setStatus(message.slice(0, 180));
       });
-      engine.on("progress", ({ progress: value }) => setProgress(Math.max(0, Math.min(100, Math.round(value * 100))));
+      engine.on("progress", ({ progress: value }) => setProgress(Math.max(0, Math.min(100, Math.round(value * 100)))));
       await engine.load({
         coreURL: await toBlobURL(`${CORE}/ffmpeg-core.js`, "text/javascript"),
         wasmURL: await toBlobURL(`${CORE}/ffmpeg-core.wasm`, "application/wasm"),
