@@ -46,7 +46,7 @@ export default function InvoiceMaker() {
   const discountValue = Math.min(subtotal,Math.max(0,discount));
   const taxable = Math.max(0,subtotal-discountValue);
   const taxValue = taxable*Math.max(0,tax)/100;
-  const total = taxable+taxValue;
+  const total = kind === "kwitansi" ? subtotal : taxable+taxValue;
   const balance = Math.max(0,total-Math.max(0,paid));
 
   function updateItem(itemId:string, patch:Partial<Item>) {
