@@ -36,7 +36,7 @@ export default function Home() {
         <div className="relative">
           <div className="flex items-center justify-between border-b border-ink/10 pb-4"><div><p className="text-sm font-extrabold">Ruang kerja kamu</p><p className="mt-1 text-xs text-muted">Satu tempat untuk mulai beres-beres.</p></div><span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">TUNTAS</span></div>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            {[["PDF","Dokumen"],["QR","Generator"],["IMG","Foto"],["♪","Audio"]].map(([symbol,label]) => <div key={label} className="rounded-2xl border border-ink/10 bg-white/90 p-4"><div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-black text-brand">{symbol}</div><p className="text-sm font-extrabold">{label}</p><p className="mt-1 text-[11px] text-muted">Dirancang terhubung</p></div>)}
+            {[["PDF","Dokumen"],["QR","Generator"],["IMG","Foto"],["♪","Audio"]].map(([symbol,label]) => <div key={label} className="rounded-2xl border border-ink/10 bg-white/90 p-4"><div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-black text-brand">{symbol}</div><p className="text-sm font-extrabold">{label}</p><p className="mt-1 text-[11px] text-muted">Alat siap digunakan</p></div>)}
           </div>
           <div className="mt-3 rounded-2xl bg-ink p-4 text-white"><p className="text-xs font-semibold text-white/60">PRINSIP TUNTAS</p><p className="mt-1 text-lg font-bold tracking-tight">Lebih sedikit klik. Lebih banyak selesai.</p></div>
         </div>
