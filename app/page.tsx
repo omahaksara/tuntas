@@ -1,8 +1,8 @@
 const plannedTools = [
-  { number: "01", title: "Gabung PDF", description: "Satukan beberapa dokumen PDF menjadi satu file.", status: "Aktif", href: "/tuntas/tools/pdf/" },
-  { number: "02", title: "Ekstrak halaman", description: "Ambil halaman tertentu dari dokumen PDF.", status: "Aktif", href: "/tuntas/tools/pdf/" },
-  { number: "03", title: "Putar PDF", description: "Perbaiki orientasi halaman dokumen.", status: "Aktif", href: "/tuntas/tools/pdf/" },
-  { number: "04", title: "Word ↔ PDF & kompresi", description: "Konversi Office dan optimasi ukuran dokumen.", status: "Tahap berikutnya" }
+  { number: "01", title: "PDF Studio", description: "Gabung, susun ulang, ekstrak, dan putar halaman PDF.", status: "Aktif", href: "/tuntas/tools/pdf/" },
+  { number: "02", title: "Scan Dokumen", description: "Pindai dokumen dengan kamera HP dan ekspor PDF A4.", status: "Aktif", href: "/tuntas/tools/scan/" },
+  { number: "03", title: "Pas Foto", description: "Siapkan ukuran 2×3, 3×4, dan 4×6 cm untuk dicetak.", status: "Aktif", href: "/tuntas/tools/pas-foto/" },
+  { number: "04", title: "Image Studio", description: "Ubah format, crop, ubah ukuran, dan kompres gambar.", status: "Aktif", href: "/tuntas/tools/foto/" }
 ];
 const laterModules = [
   { title: "Creator Studio", description: "Alat bantu produksi konten dan materi promosi." },
@@ -36,7 +36,7 @@ export default function Home() {
         <div className="relative">
           <div className="flex items-center justify-between border-b border-ink/10 pb-4"><div><p className="text-sm font-extrabold">Ruang kerja kamu</p><p className="mt-1 text-xs text-muted">Satu tempat untuk mulai beres-beres.</p></div><span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">TUNTAS</span></div>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            {[["PDF","Dokumen"],["QR","Generator"],["AI","Workspace"],["↗","Otomasi"]].map(([symbol,label]) => <div key={label} className="rounded-2xl border border-ink/10 bg-white/90 p-4"><div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-black text-brand">{symbol}</div><p className="text-sm font-extrabold">{label}</p><p className="mt-1 text-[11px] text-muted">Dirancang terhubung</p></div>)}
+            {[["PDF","Dokumen"],["QR","Generator"],["IMG","Foto"],["♪","Audio"]].map(([symbol,label]) => <div key={label} className="rounded-2xl border border-ink/10 bg-white/90 p-4"><div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-black text-brand">{symbol}</div><p className="text-sm font-extrabold">{label}</p><p className="mt-1 text-[11px] text-muted">Dirancang terhubung</p></div>)}
           </div>
           <div className="mt-3 rounded-2xl bg-ink p-4 text-white"><p className="text-xs font-semibold text-white/60">PRINSIP TUNTAS</p><p className="mt-1 text-lg font-bold tracking-tight">Lebih sedikit klik. Lebih banyak selesai.</p></div>
         </div>
@@ -44,11 +44,11 @@ export default function Home() {
     </section>
 
     <section id="tools" className="container scroll-mt-8 py-12">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">Mulai dari yang paling dibutuhkan</p><h2 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Document Studio</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Fokus rilis pertama: pekerjaan dokumen yang sering memakan waktu.</p></div><span className="rounded-full border border-brand/20 bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand">Fokus MVP</span></div>
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">Mulai dari yang paling dibutuhkan</p><h2 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Document Studio</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted">Alat dokumen dan file yang sudah bisa langsung digunakan, tanpa perlu memasang aplikasi tambahan.</p></div><span className="rounded-full border border-brand/20 bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand">Fokus MVP</span></div>
       <div className="grid gap-3 sm:grid-cols-2">
         {plannedTools.map(tool => <article key={tool.number} className="surface rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-brand/30"><div className="flex items-start justify-between gap-4"><span className="text-xs font-black text-brand/60">{tool.number}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${tool.status === "Aktif" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>{tool.status}</span></div><h3 className="mt-5 text-lg font-extrabold">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted">{tool.description}</p>{"href" in tool && <a href={tool.href} className="mt-4 inline-flex text-xs font-extrabold text-brand hover:underline">Gunakan tool <span className="ml-1">→</span></a>}</article>)}
       </div>
-      <p className="mt-4 text-xs text-muted">Gabung, ekstrak, dan rotasi PDF sudah aktif dan diproses langsung di browser. Konversi Word dan kompresi lanjutan menyusul.</p>
+      <p className="mt-4 text-xs text-muted">Semua alat pada daftar ini sudah aktif. Pemrosesan dilakukan langsung di browser; ukuran file dan kemampuan perangkat tetap memengaruhi kecepatan.</p>
     </section>
 
 
