@@ -2,7 +2,8 @@ const plannedTools = [
   { number: "01", title: "PDF Studio", description: "Gabung, susun ulang, ekstrak, dan putar halaman PDF.", status: "Aktif", href: "/tuntas/tools/pdf/" },
   { number: "02", title: "Scan Dokumen", description: "Pindai dokumen dengan kamera HP dan ekspor PDF A4.", status: "Aktif", href: "/tuntas/tools/scan/" },
   { number: "03", title: "Pas Foto", description: "Siapkan ukuran 2×3, 3×4, dan 4×6 cm untuk dicetak.", status: "Aktif", href: "/tuntas/tools/pas-foto/" },
-  { number: "04", title: "Image Studio", description: "Ubah format, crop, ubah ukuran, dan kompres gambar.", status: "Aktif", href: "/tuntas/tools/foto/" }
+  { number: "04", title: "Image Studio", description: "Ubah format, crop, ubah ukuran, dan kompres satu gambar.", status: "Aktif", href: "/tuntas/tools/foto/" },
+  { number: "05", title: "Image Lab", description: "Kompres hingga 200 gambar sekaligus, atur target KB, dan unduh ZIP.", status: "Aktif", href: "/tuntas/tools/image-lab/" }
 ];
 const laterModules = [
   { title: "Creator Studio", description: "Alat bantu produksi konten dan materi promosi." },
@@ -15,7 +16,7 @@ export default function Home() {
     <header className="container flex h-20 items-center justify-between">
       <a href="/tuntas/" aria-label="TUNTAS beranda" className="text-2xl font-black tracking-[-0.07em]">TUNTAS<span className="text-brand">.</span></a>
       <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
-        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/pas-foto/" className="hover:text-ink">Pas Foto</a><a href="/tuntas/tools/scan/" className="hover:text-ink">Scan Dokumen</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/audio/" className="hover:text-ink">Audio Studio</a><a href="/tuntas/tools/kalender/" className="hover:text-ink">Kalender</a><a href="/tuntas/tools/katalog/" className="hover:text-ink">Katalog</a><a href="/tuntas/tools/stok/" className="hover:text-ink">Stok</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
+        <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/image-lab/" className="hover:text-ink">Image Lab</a><a href="/tuntas/tools/pas-foto/" className="hover:text-ink">Pas Foto</a><a href="/tuntas/tools/scan/" className="hover:text-ink">Scan Dokumen</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/audio/" className="hover:text-ink">Audio Studio</a><a href="/tuntas/tools/kalender/" className="hover:text-ink">Kalender</a><a href="/tuntas/tools/katalog/" className="hover:text-ink">Katalog</a><a href="/tuntas/tools/stok/" className="hover:text-ink">Stok</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
       </nav>
       <a href="#tools" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Jelajahi tools</a>
     </header>
