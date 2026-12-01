@@ -154,6 +154,17 @@ export default function Home() {
       </div>
     </section>
 
+    <section id="kalkulator-harian" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl border border-brand/20 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Kalkulator sehari-hari · Fitur baru</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Hitung diskon, cicilan, dan harga paling hemat.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Bandingkan harga per satuan, hitung potongan belanja, dan simulasikan cicilan bunga flat.</p>
+        </div>
+        <a href="/tuntas/tools/kalkulator/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white">Buka Kalkulator →</a>
+      </div>
+    </section>
+
     <section id="invoice" className="container scroll-mt-8 py-12">
       <div className="surface flex flex-col gap-5 rounded-3xl border border-brand/20 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div className="max-w-2xl">
