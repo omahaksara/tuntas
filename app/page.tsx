@@ -18,7 +18,7 @@ export default function Home() {
       <nav className="hidden items-center gap-7 text-sm font-semibold text-muted sm:flex">
         <a href="#tools" className="hover:text-ink">Tools</a><a href="/tuntas/tools/foto/" className="hover:text-ink">Image Studio</a><a href="/tuntas/tools/image-lab/" className="hover:text-ink">Image Lab</a><a href="/tuntas/tools/pas-foto/" className="hover:text-ink">Pas Foto</a><a href="/tuntas/tools/scan/" className="hover:text-ink">Scan Dokumen</a><a href="/tuntas/tools/media/" className="hover:text-ink">Media Studio</a><a href="/tuntas/tools/audio/" className="hover:text-ink">Audio Studio</a><a href="/tuntas/tools/kalender/" className="hover:text-ink">Kalender</a><a href="/tuntas/tools/katalog/" className="hover:text-ink">Katalog</a><a href="/tuntas/tools/stok/" className="hover:text-ink">Stok</a><a href="/tuntas/tools/workspace/" className="hover:text-ink">Ruang Kerja</a><a href="#rencana" className="hover:text-ink">Rencana</a><a href="#tentang" className="hover:text-ink">Tentang</a>
       </nav>
-      <a href="#tools" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Jelajahi tools</a>
+      <a href="/tuntas/tools/qr/" className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand">Buat QR gratis</a>
     </header>
 
     <section className="container grid gap-10 pb-16 pt-12 md:grid-cols-[1.1fr_.9fr] md:items-center md:pb-24 md:pt-20">
@@ -27,8 +27,8 @@ export default function Home() {
         <h1 className="max-w-3xl text-5xl font-black leading-[1.02] tracking-[-0.065em] sm:text-6xl md:text-7xl">Kerjaan digital,<span className="block text-brand">beres.</span></h1>
         <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">Dokumen, alat praktis, dan alur kerja dalam satu tempat. Kurangi pekerjaan berulang, fokus ke hal yang lebih penting.</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#tools" className="rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-[#12573f]">Mulai dari tools dokumen <span aria-hidden="true">→</span></a>
-          <a href="/tuntas/tools/foto/" className="rounded-full border border-ink/15 bg-white/70 px-6 py-3.5 text-sm font-bold hover:bg-white">Coba Image Studio →</a>
+          <a href="/tuntas/tools/qr/" className="rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-[#12573f]">Buat QR Gratis <span aria-hidden="true">→</span></a>
+          <a href="#tools" className="rounded-full border border-ink/15 bg-white/70 px-6 py-3.5 text-sm font-bold hover:bg-white">Jelajahi semua tools →</a>
         </div>
         <p className="mt-5 text-xs text-muted">Dibangun untuk kebutuhan kerja sehari-hari di Indonesia.</p>
       </div>
@@ -41,6 +41,17 @@ export default function Home() {
           </div>
           <div className="mt-3 rounded-2xl bg-ink p-4 text-white"><p className="text-xs font-semibold text-white/60">PRINSIP TUNTAS</p><p className="mt-1 text-lg font-bold tracking-tight">Lebih sedikit klik. Lebih banyak selesai.</p></div>
         </div>
+      </div>
+    </section>
+
+    <section id="qr-berbagi" className="container scroll-mt-8 py-12">
+      <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="eyebrow">QR & Berbagi · Sudah tersedia</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Buat QR tanpa aplikasi tambahan.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Buat QR dari tautan, nomor WhatsApp dengan pesan otomatis, atau teks. Hasil bisa langsung diunduh sebagai PNG.</p>
+        </div>
+        <a href="/tuntas/tools/qr/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka QR Generator →</a>
       </div>
     </section>
 
@@ -130,17 +141,6 @@ export default function Home() {
           <p className="mt-2 text-sm leading-6 text-muted">Catat pekerjaan, atur kategori dan tenggat, tandai yang selesai, serta ekspor cadangan data. Tersimpan lokal di browser.</p>
         </div>
         <a href="/tuntas/tools/workspace/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Ruang Kerja →</a>
-      </div>
-    </section>
-
-    <section id="qr-berbagi" className="container scroll-mt-8 py-12">
-      <div className="surface flex flex-col gap-5 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div className="max-w-2xl">
-          <p className="eyebrow">QR & Berbagi · Sudah tersedia</p>
-          <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Buat QR tanpa aplikasi tambahan.</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">Buat QR dari tautan, nomor WhatsApp dengan pesan otomatis, atau teks. Hasil bisa langsung diunduh sebagai PNG.</p>
-        </div>
-        <a href="/tuntas/tools/qr/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka QR Generator →</a>
       </div>
     </section>
 
