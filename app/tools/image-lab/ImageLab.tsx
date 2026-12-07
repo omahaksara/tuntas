@@ -67,7 +67,15 @@ function makeZip(files: { name: string; blob: Blob }[]) {
     }
     const centralSize = central.reduce((n, part) => n + part.length, 0);
     const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(entries.length), ...u16(entries.length), ...u32(centralSize), ...u32(offset), ...u16(0)]);
-    return new Blob([...local, ...central, end], { type: "application/zip" });
+    const parts = [...local, ...central, end];
+    const totalSize = parts.reduce((total, part) => total + part.length, 0);
+    const zipBytes = new Uint8Array(totalSize);
+    let cursor = 0;
+    for (const part of parts) {
+      zipBytes.set(part, cursor);
+      cursor += part.length;
+    }
+    return new Blob([zipBytes.buffer], { type: "application/zip" });
   });
 }
 function downloadBlob(blob: Blob, name: string) { const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 2000); }
