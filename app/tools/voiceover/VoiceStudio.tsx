@@ -36,7 +36,7 @@ export default function VoiceStudio() {
   useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
 
   const selectedVoice = useMemo(() => voices.find(v => v.name === voiceName)?.voice, [voices, voiceName]);
-  const words = text.trim() ? text.trim().split(/\\s+/).length : 0;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   function preview() {
     if (!text.trim()) { setMessage("Masukkan naskah terlebih dahulu."); return; }
