@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const ARBO_STUDIO_URL = "https://arbo-team.github.io/arbotts-demo/";
 const EXAMPLES = {
@@ -16,6 +16,65 @@ export default function VoiceStudio() {
   const [example, setExample] = useState<ExampleKey>("berita");
   const [text, setText] = useState(EXAMPLES.berita);
   const [copyStatus, setCopyStatus] = useState("");
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceURI, setVoiceURI] = useState("");
+  const [rate, setRate] = useState(0.95);
+  const [previewStatus, setPreviewStatus] = useState("Pratinjau cepat memakai suara bawaan HP.");
+
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) {
+      setPreviewStatus("Browser ini tidak menyediakan pratinjau suara bawaan.");
+      return;
+    }
+    const synth = window.speechSynthesis;
+    const loadVoices = () => {
+      const available = synth.getVoices();
+      setVoices(available);
+      setVoiceURI((current) => current || available.find((voice) => voice.lang.toLowerCase().startsWith("id"))?.voiceURI || "");
+    };
+    loadVoices();
+    synth.addEventListener("voiceschanged", loadVoices);
+    return () => {
+      synth.removeEventListener("voiceschanged", loadVoices);
+      synth.cancel();
+    };
+  }, []);
+
+  const selectedVoice = voices.find((voice) => voice.voiceURI === voiceURI);
+  const indonesianVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith("id"));
+
+  function previewOnDevice() {
+    if (!("speechSynthesis" in window) || !text.trim()) {
+      setPreviewStatus("Tidak ada teks atau browser tidak mendukung pratinjau.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text.trim());
+    utterance.lang = selectedVoice?.lang || "id-ID";
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.rate = rate;
+    utterance.onstart = () => setPreviewStatus("Sedang dibacakan oleh suara bawaan perangkat.");
+    utterance.onend = () => setPreviewStatus("Pratinjau selesai.");
+    utterance.onerror = (event) => setPreviewStatus("Pratinjau gagal: " + event.error);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function pausePreview() {
+    if (!("speechSynthesis" in window)) return;
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setPreviewStatus("Pratinjau dilanjutkan.");
+    } else if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      setPreviewStatus("Pratinjau dijeda.");
+    }
+  }
+
+  function stopPreview() {
+    window.speechSynthesis?.cancel();
+    setPreviewStatus("Pratinjau dihentikan.");
+  }
+
 
   async function copyText() {
     try {
@@ -106,6 +165,27 @@ export default function VoiceStudio() {
             className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-7 outline-none focus:border-[#176b50] focus:ring-2 focus:ring-emerald-100"
             placeholder="Tulis atau tempel naskahmu di sini..."
           />
+          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-extrabold">Pratinjau cepat dari HP</p>
+              <span className="text-xs text-slate-500">{indonesianVoices.length} suara Indonesia terdeteksi</span>
+            </div>
+            <p className="mt-1 text-xs leading-5 text-slate-600">Ini suara bawaan browser/perangkat, bukan model neural. Gunakan untuk mengecek pelafalan sebelum membuat audio utama.</p>
+            <label htmlFor="device-voice" className="mt-3 block text-xs font-bold">Suara perangkat</label>
+            <select id="device-voice" value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm">
+              {voices.length === 0 && <option value="">Memuat suara perangkat…</option>}
+              {indonesianVoices.length > 0 && <optgroup label="Bahasa Indonesia">{indonesianVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name}</option>)}</optgroup>}
+              {voices.filter((voice) => !voice.lang.toLowerCase().startsWith("id")).map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)}
+            </select>
+            <label htmlFor="device-rate" className="mt-3 flex justify-between text-xs font-bold"><span>Kecepatan pratinjau</span><span>{rate.toFixed(2)}×</span></label>
+            <input id="device-rate" type="range" min="0.7" max="1.2" step="0.05" value={rate} onChange={(event) => setRate(Number(event.target.value))} className="mt-2 w-full accent-[#176b50]" />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={previewOnDevice} disabled={!text.trim()} className="min-h-11 rounded-lg bg-[#176b50] px-4 py-2 text-sm font-bold text-white disabled:opacity-40">▶ Dengarkan</button>
+              <button type="button" onClick={pausePreview} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Jeda / lanjut</button>
+              <button type="button" onClick={stopPreview} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Berhenti</button>
+            </div>
+            <p aria-live="polite" className="mt-2 text-xs text-slate-600">{previewStatus}</p>
+          </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-slate-500">{text.length.toLocaleString("id-ID")} / 500 karakter</span>
             <button
