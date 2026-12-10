@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const MODEL_URL = "https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/main/models/arbo_paradee_8m.onnx";
+const MODEL_URL = "https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/eaaf9f4066f1ef2892b78382d1e63a56fd9cbee9/models/arbo_paradee_8m.onnx";
 const VOCAB_URL = "/tuntas/arbo-engine/vocab.json";
 const ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.all.min.js";
 const ORT_WASM_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
@@ -75,7 +75,7 @@ async function readCachedModel(): Promise<ArrayBuffer | null> {
   try {
     const db = await openModelDb();
     return await new Promise((resolve) => {
-      const request = db.transaction("models", "readonly").objectStore("models").get("paradee-8m-v1");
+      const request = db.transaction("models", "readonly").objectStore("models").get("paradee-8m-eaaf9f4");
       request.onsuccess = () => resolve(request.result instanceof ArrayBuffer ? request.result : null);
       request.onerror = () => resolve(null);
     });
