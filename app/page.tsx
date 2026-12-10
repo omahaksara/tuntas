@@ -128,7 +128,7 @@ export default function Home() {
         <div className="max-w-2xl">
           <p className="eyebrow">Creator Studio · Text to Speech</p>
           <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] sm:text-3xl">Ubah naskah menjadi voice-over.</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">Tulis atau tempel naskah, salin ke studio ArboTTS, pilih persona suara, lalu hasilkan dan unduh WAV. Mesin berjalan di browser melalui layanan demo resmi; tanpa API key dan tanpa fallback berbayar.</p>
+          <p className="mt-2 text-sm leading-6 text-muted">Tulis atau tempel naskah, dengarkan pratinjau cepat dari suara HP, lalu salin ke studio ArboTTS untuk membuat dan mengunduh WAV. Mesin neural berjalan di browser melalui layanan demo resmi; tanpa API key dan tanpa fallback berbayar.</p>
         </div>
         <a href="/tuntas/tools/voiceover/" className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#12573f]">Buka Voice Studio →</a>
       </div>
