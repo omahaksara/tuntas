@@ -59,7 +59,7 @@ export default function VoiceStudio() {
             Buka mesin TTS sekarang ↗
           </a>
           <p className="mt-2 text-xs text-white/60">
-            Membuka studio resmi ArboTTS di tab baru agar lebih leluasa di HP.
+            Membuka studio resmi ArboTTS di tab baru agar lebih leluasa di HP. Untuk teks panjang, proses per paragraf pendek agar tidak membebani memori HP.
           </p>
         </header>
 
@@ -102,12 +102,12 @@ export default function VoiceStudio() {
               setCopyStatus("");
             }}
             rows={6}
-            maxLength={12000}
+            maxLength={500}
             className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-7 outline-none focus:border-[#176b50] focus:ring-2 focus:ring-emerald-100"
             placeholder="Tulis atau tempel naskahmu di sini..."
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-slate-500">{text.length.toLocaleString("id-ID")} / 12.000 karakter</span>
+            <span className="text-xs text-slate-500">{text.length.toLocaleString("id-ID")} / 500 karakter</span>
             <button
               type="button"
               onClick={copyText}
