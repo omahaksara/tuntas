@@ -87,7 +87,7 @@ async function cacheModel(buffer: ArrayBuffer) {
     const db = await openModelDb();
     await new Promise<void>((resolve) => {
       const tx = db.transaction("models", "readwrite");
-      tx.objectStore("models").put(buffer, "paradee-8m-v1");
+      tx.objectStore("models").put(buffer, "paradee-8m-eaaf9f4");
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
     });
