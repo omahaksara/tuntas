@@ -125,6 +125,27 @@ export default function VoiceStudio() {
         </section>
 
         <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-extrabold">Dengarkan contoh suara ArboTTS</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            Ini sampel rekaman hasil model ArboTTS Nina dan Omar 22,05 kHz FP32 dari repositori resmi. Sampel ini untuk membandingkan karakter suara; studio browser yang dibuka dari tombol utama memakai model ringkas Paradee-8M.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl bg-slate-50 p-3">
+              <p className="text-sm font-extrabold">Nina · suara perempuan</p>
+              <audio controls preload="none" className="mt-2 w-full" src="https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/main/samples/nina_fp32_sample01.wav">
+                Browser tidak mendukung pemutar audio.
+              </audio>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3">
+              <p className="text-sm font-extrabold">Omar · suara laki-laki</p>
+              <audio controls preload="none" className="mt-2 w-full" src="https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/main/samples/omar_fp32_sample01.wav">
+                Browser tidak mendukung pemutar audio.
+              </audio>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <h2 className="text-lg font-extrabold">Cara membuat audio</h2>
           <ol className="mt-3 space-y-3 text-sm leading-6 text-slate-700">
             <li><strong>1. Salin naskah</strong> dari kotak di atas atau siapkan teks sendiri.</li>
