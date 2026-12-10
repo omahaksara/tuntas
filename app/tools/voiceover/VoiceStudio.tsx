@@ -95,7 +95,7 @@ async function cacheModel(buffer: ArrayBuffer) {
 }
 
 async function loadOrt(): Promise<OrtRuntime> {
-  const w = window as Window & { ort?: OrtRuntime };
+  const w = window as unknown as { ort?: OrtRuntime };
   if (w.ort) return w.ort;
   await new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>('script[data-arbo-ort="true"]');
@@ -113,11 +113,12 @@ async function loadOrt(): Promise<OrtRuntime> {
     script.onerror = () => reject(new Error("Tidak dapat mengunduh ONNX Runtime Web. Periksa koneksi internet."));
     document.head.appendChild(script);
   });
-  if (!w.ort) throw new Error("ONNX Runtime Web tidak tersedia setelah dimuat.");
-  w.ort.env.wasm.wasmPaths = ORT_WASM_URL;
-  w.ort.env.wasm.simd = true;
-  w.ort.env.wasm.numThreads = 1; // GitHub Pages tidak dapat mengatur COOP/COEP untuk SharedArrayBuffer.
-  return w.ort;
+  const runtime = w.ort;
+  if (!runtime) throw new Error("ONNX Runtime Web tidak tersedia setelah dimuat.");
+  runtime.env.wasm.wasmPaths = ORT_WASM_URL;
+  runtime.env.wasm.simd = true;
+  runtime.env.wasm.numThreads = 1; // GitHub Pages tidak dapat mengatur COOP/COEP untuk SharedArrayBuffer.
+  return runtime;
 }
 
 async function downloadModel(onProgress: (pct: number) => void): Promise<ArrayBuffer> {
@@ -218,7 +219,7 @@ export default function VoiceStudio() {
     try {
       await ensureEngine();
       const engine = engineRef.current!;
-      const runtime = (window as Window & { ort?: OrtRuntime }).ort!;
+      const runtime = (window as unknown as { ort: OrtRuntime }).ort;
       const voice = engine.SPEAKERS[speaker] || engine.SPEAKERS.arbo;
       const chunks = splitForSynthesis(text);
       if (!chunks.length) throw new Error("Teks tidak memiliki kalimat yang dapat disintesis.");
