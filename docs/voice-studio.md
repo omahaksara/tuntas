@@ -1,42 +1,42 @@
 # TUNTAS Voice Studio
 
-Voice Studio is available at `/tuntas/tools/voiceover/`.
+Voice Studio tersedia di `/tuntas/tools/voiceover/`.
 
-## Current user flow
+## Mesin dan alur saat ini
 
-- TUNTAS provides a mobile-first guide, editable example scripts for news and book narration, a copy-to-clipboard action, and an optional quick preview using the device's built-in Web Speech API.
-- The quick preview uses installed browser/device voices only; it is not a neural voice model and does not export audio. The primary action opens the official ArboTTS browser studio in a new tab. An optional embedded view is available lower on the page.
-- The user pastes their script into the upstream studio, selects a persona and speed, synthesizes speech, listens, and downloads WAV. For phones, synthesize one short paragraph at a time; the upstream demo does not expose a TUNTAS-managed chunking queue.
-- The upstream browser demo uses the Paradee-8M ONNX model (about 9 MB) through ONNX Runtime Web / WebAssembly. The first visit requires downloading the model and runtime assets.
-- TUNTAS does not host the model, execute inference, receive the text/audio, or store user scripts.
+- Halaman memakai mesin browser ArboTTS Paradee-8M secara langsung. UI teks, pemilihan persona, bahasa, kecepatan, Generate, pemutar audio, dan unduh WAV berada di TUNTAS; tidak memakai iframe atau mengirim pengguna ke studio lain.
+- Pengguna menulis/menempel naskah, memilih salah satu dari lima preset yang tersedia di kode demo browser (Arbo, Bimo, Dimas, Danu, Bayu), memilih bahasa Indonesia atau Inggris, mengatur kecepatan 0.5–1.5x, lalu menekan Generate.
+- Mesin membagi naskah panjang menjadi potongan sekitar 280 karakter, menyintesis potongan satu per satu, memberi jeda singkat, lalu menggabungkan hasil menjadi satu WAV mono 24 kHz.
+- Generate pertama memuat ONNX Runtime Web 1.20.1 dari jsDelivr dan model Paradee-8M sekitar 9 MB dari repositori resmi ARBO-TEAM. Model disimpan di IndexedDB untuk pemakaian berikutnya. Teks dan hasil audio diproses lokal di browser.
+- Model dipin ke commit upstream `eaaf9f4066f1ef2892b78382d1e63a56fd9cbee9` agar perubahan upstream tidak diam-diam mengubah mesin yang digunakan TUNTAS.
+- Ekspor yang dibuat adalah WAV PCM 16-bit mono 24 kHz. TUNTAS tidak mengirim naskah atau audio ke servernya sendiri.
 
-## Honest limitations
+## Batas yang diketahui
 
-- The integrated workflow is a guided handoff to the upstream studio, not a native TUNTAS synthesis API. Cross-origin browser isolation means TUNTAS cannot insert text directly into the upstream textarea; the user copies and pastes it.
-- Voice quality, synthesis speed, memory use, and compatibility depend on the upstream demo, phone, browser, and network. Upstream performance claims are not independently verified by TUNTAS.
-- The browser demo is the compact Paradee-8M tier. It must not be described as identical to the larger Nina/Omar 22.05 kHz model tiers available in the parent ArboTTS project.
-- TUNTAS is a static GitHub Pages app. It does not host a persistent Python inference service or API route.
-- The first visit needs internet access to load the upstream app, runtime, and model. The upstream project says the model is cached in IndexedDB; offline behavior should be tested on the target device.
-- The embedded view may be cramped on mobile; the primary full-tab studio link is the recommended path.
+- Implementasi browser yang disalin hanya mendefinisikan lima preset speaker. Jangan mengklaim tujuh persona hanya karena README parent project menyebut tujuh persona untuk tier/model lain.
+- Preset suara pada demo Paradee-8M merupakan pemrosesan karakter akustik dari engine browser; jangan menyebutnya sebagai tujuh model suara independen atau menyamakan kualitasnya dengan tier Nina/Omar 22.05 kHz yang lebih besar.
+- Fitur voice cloning di studio/server ArboTTS tidak termasuk integrasi ini. Halaman TUNTAS saat ini hanya menyediakan sintesis teks.
+- Model sekitar 9 MB dan runtime WebAssembly harus diunduh pada penggunaan pertama. Cache IndexedDB bergantung pada kebijakan penyimpanan browser; pengguna dapat perlu mengunduh ulang setelah cache dibersihkan.
+- Kinerja, memori, dan kualitas audio berbeda menurut perangkat dan browser. Perangkat Android kelas rendah mungkin membutuhkan waktu lebih lama atau kehabisan memori pada naskah sangat panjang.
+- GitHub Pages tetap menjadi host utama. Mesin berjalan di sisi klien; tidak diperlukan server Python, API TTS, atau hosting berbayar.
 
-## Privacy and licensing
+## Sumber dan atribusi
 
-- Text and synthesis are handled by the upstream browser app. TUNTAS does not send them to its own backend.
-- The upstream demo repository code declares MIT licensing. Model weights and third-party runtime assets have their own terms; TUNTAS does not redistribute them.
-- Do not claim full voice identity cloning. Only use audio recordings that belong to the user or are used with the voice owner's explicit permission.
-- No paid API key or paid fallback is configured.
+- Browser engine/demo: https://github.com/ARBO-TEAM/arbotts-demo
+- Parent project: https://github.com/ARBO-TEAM/arboTTS
+- Upstream revision yang dipin: `eaaf9f4066f1ef2892b78382d1e63a56fd9cbee9`
+- Kode engine yang disertakan diberi atribusi kepada ARBO-TEAM dan salinan lisensi MIT disertakan pada `LICENSE-ARBO-MIT`.
+- Bobot ONNX tidak disalin ke repository TUNTAS; file model dimuat dari sumber upstream pada saat diperlukan. ONNX Runtime Web dimuat dari jsDelivr dan mengikuti lisensinya sendiri.
 
-## Upstream source
+## Checklist validasi sebelum rilis
 
-- Browser studio: https://arbo-team.github.io/arbotts-demo/
-- Demo source: https://github.com/ARBO-TEAM/arbotts-demo
-- Parent engine: https://github.com/ARBO-TEAM/arboTTS
+1. Pastikan GitHub Actions build lulus.
+2. Buka route Voice Studio pada Android Chrome melalui deployment preview.
+3. Tekan Generate dan pastikan model/runtime termuat dengan indikator kemajuan.
+4. Uji satu kalimat Indonesia dengan preset Arbo dan Danu.
+5. Putar hasil dan unduh WAV; periksa berkas dapat dibuka.
+6. Muat ulang halaman, lalu pastikan model diambil dari cache IndexedDB bila cache masih tersedia.
+7. Uji teks beberapa paragraf dan pastikan hasil digabung menjadi satu WAV.
+8. Uji kegagalan jaringan/cache dan pastikan UI menampilkan pesan gagal, bukan status sukses palsu.
 
-## Acceptance checks before calling this production-ready
-
-1. Open the Voice Studio route on Android Chrome.
-2. Open the upstream studio in a new tab.
-3. Paste a short Indonesian script and synthesize it.
-4. Listen to the result and download WAV.
-5. Repeat after a page reload to check model caching.
-6. Verify that long text, low-memory phones, and browser restrictions show clear failure states rather than a fake success.
+Status validasi: implementasi sudah ditulis pada cabang PR; hasil build dan pengujian browser nyata masih harus diperiksa sebelum merge ke `main`.
