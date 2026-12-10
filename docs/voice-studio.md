@@ -6,7 +6,7 @@ Voice Studio is available at `/tuntas/tools/voiceover/`.
 
 - TUNTAS provides a mobile-first guide, editable example scripts for news and book narration, and a copy-to-clipboard action.
 - The primary action opens the official ArboTTS browser studio in a new tab. An optional embedded view is available lower on the page.
-- The user pastes their script into the upstream studio, selects a persona and speed, synthesizes speech, listens, and downloads WAV.
+- The user pastes their script into the upstream studio, selects a persona and speed, synthesizes speech, listens, and downloads WAV. For phones, synthesize one short paragraph at a time; the upstream demo does not expose a TUNTAS-managed chunking queue.
 - The upstream browser demo uses the Paradee-8M ONNX model (about 9 MB) through ONNX Runtime Web / WebAssembly. The first visit requires downloading the model and runtime assets.
 - TUNTAS does not host the model, execute inference, receive the text/audio, or store user scripts.
 
