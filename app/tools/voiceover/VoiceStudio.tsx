@@ -116,7 +116,7 @@ async function loadOrt(): Promise<OrtRuntime> {
   if (!w.ort) throw new Error("ONNX Runtime Web tidak tersedia setelah dimuat.");
   w.ort.env.wasm.wasmPaths = ORT_WASM_URL;
   w.ort.env.wasm.simd = true;
-  w.ort.env.wasm.numThreads = Math.max(1, Math.min(navigator.hardwareConcurrency || 2, 4));
+  w.ort.env.wasm.numThreads = 1; // GitHub Pages tidak dapat mengatur COOP/COEP untuk SharedArrayBuffer.
   return w.ort;
 }
 
@@ -170,7 +170,7 @@ export default function VoiceStudio() {
   const sessionRef = useRef<OrtSession | null>(null);
   const engineRef = useRef<EngineModules | null>(null);
   const vocabRef = useRef<Record<string, number> | null>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
 
