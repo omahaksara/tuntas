@@ -1,26 +1,42 @@
 # TUNTAS Voice Studio
 
-Voice Studio UI lives at `/tools/voiceover/` and uses the public ArboTTS browser studio.
+Voice Studio tersedia di `/tuntas/tools/voiceover/`.
 
-## Primary engine
+## Mesin dan alur saat ini
 
-- Engine: ArboTTS Paradee-8M browser demo: https://arbo-team.github.io/arbotts-demo/
-- TUNTAS embeds the official browser studio; it does not re-host model weights or run an inference server.
-- The upstream demo describes its inference path as client-side WebAssembly with ONNX Runtime Web and an approximately 9 MB model download.
-- The first visit needs an internet connection to download the app/model. The upstream demo says it caches the model in IndexedDB for later use.
-- Generated audio and text are processed by the upstream browser app according to its own implementation. TUNTAS does not receive or store them through an API.
-- No API key, paid provider, or paid fallback is configured.
+- Halaman memakai mesin browser ArboTTS Paradee-8M secara langsung. UI teks, pemilihan persona, bahasa, kecepatan, Generate, pemutar audio, dan unduh WAV berada di TUNTAS; tidak memakai iframe atau mengirim pengguna ke studio lain.
+- Pengguna menulis/menempel naskah, memilih salah satu dari lima preset yang tersedia di kode demo browser (Arbo, Bimo, Dimas, Danu, Bayu), memilih bahasa Indonesia atau Inggris, mengatur kecepatan 0.5–1.5x, lalu menekan Generate.
+- Mesin membagi naskah panjang menjadi potongan sekitar 280 karakter, menyintesis potongan satu per satu, memberi jeda singkat, lalu menggabungkan hasil menjadi satu WAV mono 24 kHz.
+- Generate pertama memuat ONNX Runtime Web 1.20.1 dari jsDelivr dan model Paradee-8M sekitar 9 MB dari repositori resmi ARBO-TEAM. Model disimpan di IndexedDB untuk pemakaian berikutnya. Teks dan hasil audio diproses lokal di browser.
+- Model dipin ke commit upstream `eaaf9f4066f1ef2892b78382d1e63a56fd9cbee9` agar perubahan upstream tidak diam-diam mengubah mesin yang digunakan TUNTAS.
+- Ekspor yang dibuat adalah WAV PCM 16-bit mono 24 kHz. TUNTAS tidak mengirim naskah atau audio ke servernya sendiri.
 
-## Important limitations and checks
+## Batas yang diketahui
 
-- ArboTTS is a small upstream project. Treat its performance, privacy, voice quality, and offline claims as upstream claims until independently tested on target phones and browsers.
-- Test on Android Chrome with short and long Indonesian scripts. The first model download is about 9 MB; actual memory/CPU use depends on the phone.
-- The upstream demo describes a local acoustic voice adaptation feature. Do not advertise it as full identity-preserving voice cloning.
-- Use only voice recordings owned by the user or used with the voice owner's explicit permission.
-- The ArboTTS repositories publish MIT licensing for the code. Verify model/weight and dependency licenses separately before copying or redistributing model files. TUNTAS currently embeds the upstream public demo and does not redistribute those files.
+- Implementasi browser yang disalin hanya mendefinisikan lima preset speaker. Jangan mengklaim tujuh persona hanya karena README parent project menyebut tujuh persona untuk tier/model lain.
+- Preset suara pada demo Paradee-8M merupakan pemrosesan karakter akustik dari engine browser; jangan menyebutnya sebagai tujuh model suara independen atau menyamakan kualitasnya dengan tier Nina/Omar 22.05 kHz yang lebih besar.
+- Fitur voice cloning di studio/server ArboTTS tidak termasuk integrasi ini. Halaman TUNTAS saat ini hanya menyediakan sintesis teks.
+- Model sekitar 9 MB dan runtime WebAssembly harus diunduh pada penggunaan pertama. Cache IndexedDB bergantung pada kebijakan penyimpanan browser; pengguna dapat perlu mengunduh ulang setelah cache dibersihkan.
+- Kinerja, memori, dan kualitas audio berbeda menurut perangkat dan browser. Perangkat Android kelas rendah mungkin membutuhkan waktu lebih lama atau kehabisan memori pada naskah sangat panjang.
+- GitHub Pages tetap menjadi host utama. Mesin berjalan di sisi klien; tidak diperlukan server Python, API TTS, atau hosting berbayar.
 
-## Architecture
+## Sumber dan atribusi
 
-TUNTAS is a Next.js static export deployed on GitHub Pages. The app cannot run Next.js API routes or host a persistent inference service in that deployment. Embedding the official browser studio avoids adding a paid server and keeps the existing Audio Studio untouched.
+- Browser engine/demo: https://github.com/ARBO-TEAM/arbotts-demo
+- Parent project: https://github.com/ARBO-TEAM/arboTTS
+- Upstream revision yang dipin: `eaaf9f4066f1ef2892b78382d1e63a56fd9cbee9`
+- Kode engine yang disertakan diberi atribusi kepada ARBO-TEAM dan salinan lisensi MIT disertakan pada `LICENSE-ARBO-MIT`.
+- Bobot ONNX tidak disalin ke repository TUNTAS; file model dimuat dari sumber upstream pada saat diperlukan. ONNX Runtime Web dimuat dari jsDelivr dan mengikuti lisensinya sendiri.
 
-If the upstream demo becomes unavailable or changes its embedding policy, the fallback is to open the official studio directly. A future native integration should vendor the audited browser engine, G2P code, model weights, and licenses as a separately tested change.
+## Checklist validasi sebelum rilis
+
+1. Pastikan GitHub Actions build lulus.
+2. Buka route Voice Studio pada Android Chrome melalui deployment preview.
+3. Tekan Generate dan pastikan model/runtime termuat dengan indikator kemajuan.
+4. Uji satu kalimat Indonesia dengan preset Arbo dan Danu.
+5. Putar hasil dan unduh WAV; periksa berkas dapat dibuka.
+6. Muat ulang halaman, lalu pastikan model diambil dari cache IndexedDB bila cache masih tersedia.
+7. Uji teks beberapa paragraf dan pastikan hasil digabung menjadi satu WAV.
+8. Uji kegagalan jaringan/cache dan pastikan UI menampilkan pesan gagal, bukan status sukses palsu.
+
+Status validasi: GitHub Actions `build` berhasil pada commit `df896ca4dae019230c2b3a8c524177c5b0e69cf8` (run 48441499623). Ini membuktikan build statis berhasil, bukan bahwa suara sudah diuji di perangkat. Pengujian sintesis nyata pada Android Chrome, pemutaran/unduhan WAV, dan cache setelah reload masih harus diperiksa sebelum merge ke `main`.

@@ -1,0 +1,7 @@
+ArboTTS browser engine
+Copyright (c) 2026 ARBO-TEAM
+Source: https://github.com/ARBO-TEAM/arbotts-demo
+Core project: https://github.com/ARBO-TEAM/arboTTS
+License: MIT. See LICENSE-ARBO-MIT at the repository root.
+
+The ONNX model is fetched at runtime from the official ARBO-TEAM/arbotts-demo repository and is not duplicated in this repository. ONNX Runtime Web is loaded from jsDelivr under its own license.
