@@ -312,7 +312,8 @@ export default function VoiceStudio() {
         </section>
 
         <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-          <h2 className="text-lg font-extrabold">2. Pilih karakter suara</h2>
+          <h2 className="text-lg font-extrabold">2. Pilih preset karakter</h2>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Kelima preset memakai satu model neural dasar. Perbedaan karakter dibuat melalui pengolahan audio seperti pitch dan EQ, bukan lima model suara yang berbeda.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {Object.entries({
               arbo: "Penyiar berita formal dan tegas",
