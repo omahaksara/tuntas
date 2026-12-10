@@ -95,8 +95,8 @@ async function cacheModel(buffer: ArrayBuffer) {
 }
 
 async function loadOrt(): Promise<OrtRuntime> {
-  const w = window as unknown as { ort?: OrtRuntime };
-  if (w.ort) return w.ort;
+  const firstRuntime = (window as any).ort as OrtRuntime | undefined;
+  if (firstRuntime) return firstRuntime;
   await new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>('script[data-arbo-ort="true"]');
     if (existing) {
@@ -113,7 +113,7 @@ async function loadOrt(): Promise<OrtRuntime> {
     script.onerror = () => reject(new Error("Tidak dapat mengunduh ONNX Runtime Web. Periksa koneksi internet."));
     document.head.appendChild(script);
   });
-  const runtime = w.ort;
+  const runtime = (window as any).ort as OrtRuntime | undefined;
   if (!runtime) throw new Error("ONNX Runtime Web tidak tersedia setelah dimuat.");
   runtime.env.wasm.wasmPaths = ORT_WASM_URL;
   runtime.env.wasm.simd = true;
@@ -219,7 +219,7 @@ export default function VoiceStudio() {
     try {
       await ensureEngine();
       const engine = engineRef.current!;
-      const runtime = (window as unknown as { ort: OrtRuntime }).ort;
+      const runtime = (window as any).ort as OrtRuntime;
       const voice = engine.SPEAKERS[speaker] || engine.SPEAKERS.arbo;
       const chunks = splitForSynthesis(text);
       if (!chunks.length) throw new Error("Teks tidak memiliki kalimat yang dapat disintesis.");
