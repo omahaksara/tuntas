@@ -100,7 +100,7 @@ async function loadOrt(): Promise<OrtRuntime> {
   await new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>('script[data-arbo-ort="true"]');
     if (existing) {
-      if (w.ort) return resolve();
+      if ((window as any).ort) return resolve();
       existing.addEventListener("load", () => resolve(), { once: true });
       existing.addEventListener("error", () => reject(new Error("Gagal memuat ONNX Runtime Web.")), { once: true });
       return;
