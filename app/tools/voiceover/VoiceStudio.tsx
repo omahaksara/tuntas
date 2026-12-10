@@ -1,273 +1,375 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-const ARBO_STUDIO_URL = "https://arbo-team.github.io/arbotts-demo/";
+const MODEL_URL = "https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/main/models/arbo_paradee_8m.onnx";
+const VOCAB_URL = "/tuntas/arbo-engine/vocab.json";
+const ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.all.min.js";
+const ORT_WASM_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const MAX_TEXT = 12000;
 const EXAMPLES = {
-  berita:
-    "Selamat pagi. Berikut informasi hari ini. Pemerintah daerah terus meningkatkan layanan publik agar masyarakat dapat memperoleh informasi dengan lebih cepat, mudah, dan transparan.",
-  cerita:
-    "Ada buku yang tidak benar-benar selesai ketika halaman terakhir ditutup. Kadang, satu kalimat justru tinggal lebih lama di kepala, menemani kita memahami hal-hal yang sebelumnya sulit dijelaskan.",
+  berita: "Selamat pagi. Berikut informasi hari ini. Pemerintah daerah terus meningkatkan layanan publik agar masyarakat dapat memperoleh informasi dengan lebih cepat, mudah, dan transparan.",
+  buku: "Ada buku yang tidak benar-benar selesai ketika halaman terakhir ditutup. Kadang, satu kalimat justru tinggal lebih lama di kepala, menemani kita memahami hal-hal yang sebelumnya sulit dijelaskan.",
+  edukasi: "Belajar bukan sekadar menghafal jawaban. Belajar adalah proses memahami, mencoba, melakukan kesalahan, lalu menemukan cara yang lebih baik.",
+};
+type ExampleKey = keyof typeof EXAMPLES;
+type EngineModules = {
+  textToParadeeTokens: (text: string, vocab: Record<string, number>, lang: string) => { ipa: string; inputIds: BigInt64Array; tokens: number[]; lang: string };
+  SPEAKERS: Record<string, { name: string; persona: string; description: string; dsp: Record<string, number> }>;
+  applyAcousticDsp: (samples: Float32Array, sampleRate: number, recipe: Record<string, number>) => Promise<Float32Array>;
+  peakNormalize: (samples: Float32Array, target?: number) => Float32Array;
+  encodeWav: (samples: Float32Array, sampleRate: number) => Blob;
+};
+type OrtSession = { run: (feeds: Record<string, unknown>) => Promise<{ waveform: { data: Float32Array } }> };
+type OrtRuntime = {
+  env: { wasm: { numThreads: number; simd: boolean; wasmPaths: string } };
+  Tensor: new (type: string, data: BigInt64Array | Float32Array, dims: number[]) => unknown;
+  InferenceSession: { create: (model: ArrayBuffer, options: Record<string, unknown>) => Promise<OrtSession> };
 };
 
-type ExampleKey = keyof typeof EXAMPLES;
+function splitForSynthesis(input: string, max = 280) {
+  const normalized = input.replace(/\r/g, "").trim();
+  const sentences = normalized.match(/[^.!?\n]+[.!?]?|\n+/g) || [];
+  const chunks: string[] = [];
+  let current = "";
+  const pushLong = (sentence: string) => {
+    const words = sentence.trim().split(/\s+/);
+    let part = "";
+    for (const word of words) {
+      if (part && (part + " " + word).length > max) {
+        chunks.push(part);
+        part = word;
+      } else part = part ? part + " " + word : word;
+    }
+    if (part) chunks.push(part);
+  };
+  for (const raw of sentences) {
+    const sentence = raw.trim();
+    if (!sentence) continue;
+    if (sentence.length > max) {
+      if (current) { chunks.push(current); current = ""; }
+      pushLong(sentence);
+      continue;
+    }
+    if (current && (current + " " + sentence).length > max) {
+      chunks.push(current);
+      current = sentence;
+    } else current = current ? current + " " + sentence : sentence;
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+function openModelDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("TUNTAS_ArboTTS_v1", 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("models")) request.result.createObjectStore("models");
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function readCachedModel(): Promise<ArrayBuffer | null> {
+  try {
+    const db = await openModelDb();
+    return await new Promise((resolve) => {
+      const request = db.transaction("models", "readonly").objectStore("models").get("paradee-8m-v1");
+      request.onsuccess = () => resolve(request.result instanceof ArrayBuffer ? request.result : null);
+      request.onerror = () => resolve(null);
+    });
+  } catch { return null; }
+}
+
+async function cacheModel(buffer: ArrayBuffer) {
+  try {
+    const db = await openModelDb();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction("models", "readwrite");
+      tx.objectStore("models").put(buffer, "paradee-8m-v1");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch { /* synthesis remains available for this session */ }
+}
+
+async function loadOrt(): Promise<OrtRuntime> {
+  const w = window as Window & { ort?: OrtRuntime };
+  if (w.ort) return w.ort;
+  await new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-arbo-ort="true"]');
+    if (existing) {
+      if (w.ort) return resolve();
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Gagal memuat ONNX Runtime Web.")), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = ORT_URL;
+    script.async = true;
+    script.dataset.arboOrt = "true";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Tidak dapat mengunduh ONNX Runtime Web. Periksa koneksi internet."));
+    document.head.appendChild(script);
+  });
+  if (!w.ort) throw new Error("ONNX Runtime Web tidak tersedia setelah dimuat.");
+  w.ort.env.wasm.wasmPaths = ORT_WASM_URL;
+  w.ort.env.wasm.simd = true;
+  w.ort.env.wasm.numThreads = Math.max(1, Math.min(navigator.hardwareConcurrency || 2, 4));
+  return w.ort;
+}
+
+async function downloadModel(onProgress: (pct: number) => void): Promise<ArrayBuffer> {
+  const cached = await readCachedModel();
+  if (cached) {
+    onProgress(100);
+    return cached;
+  }
+  const response = await fetch(MODEL_URL);
+  if (!response.ok) throw new Error("Gagal mengambil model ArboTTS (HTTP " + response.status + ").");
+  const total = Number(response.headers.get("content-length")) || 9037971;
+  if (!response.body) {
+    const buffer = await response.arrayBuffer();
+    onProgress(100);
+    await cacheModel(buffer);
+    return buffer;
+  }
+  const reader = response.body.getReader();
+  const parts: Uint8Array[] = [];
+  let loaded = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    loaded += value.length;
+    onProgress(Math.min(100, Math.round((loaded / total) * 100)));
+  }
+  const bytes = new Uint8Array(loaded);
+  let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.length; }
+  const buffer = bytes.buffer;
+  await cacheModel(buffer);
+  return buffer;
+}
 
 export default function VoiceStudio() {
-  const [example, setExample] = useState<ExampleKey>("berita");
   const [text, setText] = useState(EXAMPLES.berita);
+  const [example, setExample] = useState<ExampleKey>("berita");
+  const [speaker, setSpeaker] = useState("arbo");
+  const [language, setLanguage] = useState("id");
+  const [speed, setSpeed] = useState(0.85);
+  const [status, setStatus] = useState("Mesin akan dimuat otomatis saat pertama kali menekan Generate.");
+  const [progress, setProgress] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [audioUrl, setAudioUrl] = useState("");
+  const [audioName, setAudioName] = useState("tuntas-arbotts.wav");
+  const [duration, setDuration] = useState(0);
+  const [chunkCount, setChunkCount] = useState(0);
   const [copyStatus, setCopyStatus] = useState("");
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [voiceURI, setVoiceURI] = useState("");
-  const [rate, setRate] = useState(0.95);
-  const [previewStatus, setPreviewStatus] = useState("Pratinjau cepat memakai suara bawaan HP.");
+  const sessionRef = useRef<OrtSession | null>(null);
+  const engineRef = useRef<EngineModules | null>(null);
+  const vocabRef = useRef<Record<string, number> | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
-  useEffect(() => {
-    if (!("speechSynthesis" in window)) {
-      setPreviewStatus("Browser ini tidak menyediakan pratinjau suara bawaan.");
-      return;
-    }
-    const synth = window.speechSynthesis;
-    const loadVoices = () => {
-      const available = synth.getVoices();
-      setVoices(available);
-      setVoiceURI((current) => current || available.find((voice) => voice.lang.toLowerCase().startsWith("id"))?.voiceURI || "");
+  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
+
+  const ensureEngine = useCallback(async () => {
+    if (sessionRef.current && engineRef.current && vocabRef.current) return;
+    setStatus("Memuat modul pengucapan ArboTTS…");
+    const base = "/tuntas/arbo-engine/";
+    const [g2p, dsp, wav, vocabResponse] = await Promise.all([
+      import(/* webpackIgnore: true */ base + "g2p.js"),
+      import(/* webpackIgnore: true */ base + "dsp.js"),
+      import(/* webpackIgnore: true */ base + "wav.js"),
+      fetch(VOCAB_URL),
+    ]);
+    if (!vocabResponse.ok) throw new Error("Konfigurasi fonem ArboTTS tidak dapat dimuat.");
+    const vocab = await vocabResponse.json() as Record<string, number>;
+    const runtime = await loadOrt();
+    setStatus("Memeriksa model di penyimpanan browser…");
+    const model = await downloadModel((pct) => {
+      setProgress(pct);
+      setStatus(pct >= 100 ? "Model tersedia. Menyiapkan mesin…" : "Mengunduh model neural: " + pct + "%");
+    });
+    setStatus("Mengaktifkan mesin neural WebAssembly…");
+    const session = await runtime.InferenceSession.create(model, {
+      executionProviders: ["wasm"],
+      graphOptimizationLevel: "all",
+    });
+    engineRef.current = {
+      textToParadeeTokens: g2p.textToParadeeTokens,
+      SPEAKERS: dsp.SPEAKERS,
+      applyAcousticDsp: dsp.applyAcousticDsp,
+      peakNormalize: dsp.peakNormalize,
+      encodeWav: wav.encodeWav,
     };
-    loadVoices();
-    synth.addEventListener("voiceschanged", loadVoices);
-    return () => {
-      synth.removeEventListener("voiceschanged", loadVoices);
-      synth.cancel();
-    };
+    vocabRef.current = vocab;
+    sessionRef.current = session;
+    setStatus("Mesin ArboTTS siap. Teks diproses langsung di perangkat.");
+    setProgress(100);
   }, []);
 
-  const selectedVoice = voices.find((voice) => voice.voiceURI === voiceURI);
-  const indonesianVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith("id"));
-
-  function previewOnDevice() {
-    if (!("speechSynthesis" in window) || !text.trim()) {
-      setPreviewStatus("Tidak ada teks atau browser tidak mendukung pratinjau.");
-      return;
+  async function generate() {
+    if (!text.trim()) { setStatus("Masukkan teks terlebih dahulu."); return; }
+    if (text.length > MAX_TEXT) { setStatus("Teks melewati batas " + MAX_TEXT.toLocaleString("id-ID") + " karakter."); return; }
+    setBusy(true);
+    setProgress(0);
+    try {
+      await ensureEngine();
+      const engine = engineRef.current!;
+      const runtime = (window as Window & { ort?: OrtRuntime }).ort!;
+      const voice = engine.SPEAKERS[speaker] || engine.SPEAKERS.arbo;
+      const chunks = splitForSynthesis(text);
+      if (!chunks.length) throw new Error("Teks tidak memiliki kalimat yang dapat disintesis.");
+      setChunkCount(chunks.length);
+      const audioParts: Float32Array[] = [];
+      let totalSamples = 0;
+      for (let index = 0; index < chunks.length; index++) {
+        setStatus("Membuat suara bagian " + (index + 1) + " dari " + chunks.length + "…");
+        const encoded = engine.textToParadeeTokens(chunks[index], vocabRef.current!, language);
+        if (!encoded.tokens.length) continue;
+        const feeds = {
+          input_ids: new runtime.Tensor("int64", encoded.inputIds, [1, encoded.inputIds.length]),
+          speed: new runtime.Tensor("float32", new Float32Array([speed]), [1]),
+        };
+        const result = await sessionRef.current!.run(feeds);
+        let pcm = new Float32Array(result.waveform.data);
+        pcm = await engine.applyAcousticDsp(pcm, 24000, voice.dsp);
+        pcm = engine.peakNormalize(pcm, 0.95);
+        audioParts.push(pcm);
+        totalSamples += pcm.length;
+        if (index < chunks.length - 1) totalSamples += Math.round(24000 * 0.22);
+        setProgress(Math.round(((index + 1) / chunks.length) * 100));
+      }
+      if (!audioParts.length) throw new Error("Tidak ada fonem yang dapat diubah menjadi suara.");
+      const combined = new Float32Array(totalSamples);
+      let cursor = 0;
+      audioParts.forEach((part, index) => {
+        combined.set(part, cursor);
+        cursor += part.length;
+        if (index < audioParts.length - 1) cursor += Math.round(24000 * 0.22);
+      });
+      const wavBlob = engine.encodeWav(combined, 24000);
+      const nextUrl = URL.createObjectURL(wavBlob);
+      setAudioUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return nextUrl; });
+      const safeSpeaker = voice.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      setAudioName("tuntas-" + safeSpeaker + "-" + Date.now() + ".wav");
+      setDuration(combined.length / 24000);
+      setStatus("Selesai. Audio WAV sudah dibuat di perangkatmu.");
+      window.setTimeout(() => audioRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Terjadi kesalahan yang tidak diketahui.";
+      setStatus("Gagal: " + message);
+    } finally {
+      setBusy(false);
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text.trim());
-    utterance.lang = selectedVoice?.lang || "id-ID";
-    if (selectedVoice) utterance.voice = selectedVoice;
-    utterance.rate = rate;
-    utterance.onstart = () => setPreviewStatus("Sedang dibacakan oleh suara bawaan perangkat.");
-    utterance.onend = () => setPreviewStatus("Pratinjau selesai.");
-    utterance.onerror = (event) => setPreviewStatus("Pratinjau gagal: " + event.error);
-    window.speechSynthesis.speak(utterance);
   }
-
-  function pausePreview() {
-    if (!("speechSynthesis" in window)) return;
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-      setPreviewStatus("Pratinjau dilanjutkan.");
-    } else if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.pause();
-      setPreviewStatus("Pratinjau dijeda.");
-    }
-  }
-
-  function stopPreview() {
-    window.speechSynthesis?.cancel();
-    setPreviewStatus("Pratinjau dihentikan.");
-  }
-
 
   async function copyText() {
     try {
       await navigator.clipboard.writeText(text);
-      setCopyStatus("Teks tersalin. Buka studio lalu tempel di kolom naskah.");
+      setCopyStatus("Teks berhasil disalin.");
     } catch {
-      setCopyStatus("Salin manual: tekan lama teks di atas, pilih Salin, lalu tempel di studio.");
+      setCopyStatus("Salin manual: tekan lama teks lalu pilih Salin.");
     }
-  }
-
-  function chooseExample(key: ExampleKey) {
-    setExample(key);
-    setText(EXAMPLES[key]);
-    setCopyStatus("");
   }
 
   return (
     <main className="min-h-screen bg-[#f6f8f5] px-3 py-5 text-[#17221e] sm:px-6 sm:py-8">
       <div className="mx-auto max-w-4xl">
-        <a href="/tuntas/" className="text-xs font-extrabold tracking-[.16em] text-[#176b50]">
-          ← KEMBALI KE TUNTAS
-        </a>
-
+        <a href="/tuntas/" className="text-xs font-extrabold tracking-[.16em] text-[#176b50]">← KEMBALI KE TUNTAS</a>
         <header className="mt-5 rounded-3xl bg-[#10251c] p-5 text-white sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-300">
-            Creator Studio · Text to Speech
-          </p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
-            Ubah tulisan jadi <span className="text-emerald-300">suara.</span>
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">
-            Buat voice-over berita, cerita buku, materi belajar, atau naskah konten.
-            Mesin ArboTTS berjalan di browser perangkatmu, bukan di server TUNTAS.
-          </p>
-          <a
-            href={ARBO_STUDIO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-300 px-5 py-3 text-center text-sm font-black text-[#10251c] sm:w-auto"
-          >
-            Buka mesin TTS sekarang ↗
-          </a>
-          <p className="mt-2 text-xs text-white/60">
-            Membuka studio resmi ArboTTS di tab baru agar lebih leluasa di HP. Untuk teks panjang, proses per paragraf pendek agar tidak membebani memori HP.
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-300">TUNTAS · CREATOR STUDIO</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Teks jadi <span className="text-emerald-300">suara.</span></h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">Mesin neural ArboTTS berjalan langsung di browser. Tulis naskah, pilih karakter suara, tekan Generate, lalu dengarkan dan unduh WAV tanpa pindah situs.</p>
+          <div className="mt-4 flex flex-wrap gap-2 text-xs text-white/75">
+            <span className="rounded-full bg-white/10 px-3 py-2">Model awal ±9 MB</span>
+            <span className="rounded-full bg-white/10 px-3 py-2">Bahasa Indonesia & Inggris</span>
+            <span className="rounded-full bg-white/10 px-3 py-2">WAV 24 kHz</span>
+            <span className="rounded-full bg-white/10 px-3 py-2">Lokal di perangkat</span>
+          </div>
         </header>
 
         <section className="mt-4 rounded-2xl border border-[#176b50]/15 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-extrabold">Coba dengan naskah contoh</h2>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-              Siap disalin
-            </span>
+            <h2 className="text-lg font-extrabold">1. Tulis naskah</h2>
+            <span className="text-xs text-slate-500">{text.length.toLocaleString("id-ID")} / {MAX_TEXT.toLocaleString("id-ID")} karakter</span>
           </div>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
-            Pilih contoh, ubah teks bila perlu, salin, lalu tempel ke kolom teks di studio ArboTTS.
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => chooseExample("berita")}
-              aria-pressed={example === "berita"}
-              className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${example === "berita" ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200 bg-white text-slate-600"}`}
-            >
-              Naskah berita
-            </button>
-            <button
-              type="button"
-              onClick={() => chooseExample("cerita")}
-              aria-pressed={example === "cerita"}
-              className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${example === "cerita" ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200 bg-white text-slate-600"}`}
-            >
-              Cerita buku
-            </button>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {([["berita","Berita"],["buku","Cerita buku"],["edukasi","Edukasi"]] as [ExampleKey,string][]).map(([key,label]) => (
+              <button key={key} type="button" onClick={() => { setExample(key); setText(EXAMPLES[key]); setCopyStatus(""); }} aria-pressed={example === key} className={"min-h-11 rounded-xl border px-2 py-2 text-xs font-bold sm:text-sm " + (example === key ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200 bg-white text-slate-600")}>{label}</button>
+            ))}
           </div>
-          <label htmlFor="tts-example" className="mt-4 block text-sm font-bold">
-            Naskah yang akan disalin
-          </label>
-          <textarea
-            id="tts-example"
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              setCopyStatus("");
-            }}
-            rows={6}
-            maxLength={500}
-            className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-7 outline-none focus:border-[#176b50] focus:ring-2 focus:ring-emerald-100"
-            placeholder="Tulis atau tempel naskahmu di sini..."
-          />
-          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-extrabold">Pratinjau cepat dari HP</p>
-              <span className="text-xs text-slate-500">{indonesianVoices.length} suara Indonesia terdeteksi</span>
-            </div>
-            <p className="mt-1 text-xs leading-5 text-slate-600">Ini suara bawaan browser/perangkat, bukan model neural. Gunakan untuk mengecek pelafalan sebelum membuat audio utama.</p>
-            <label htmlFor="device-voice" className="mt-3 block text-xs font-bold">Suara perangkat</label>
-            <select id="device-voice" value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm">
-              {voices.length === 0 && <option value="">Memuat suara perangkat…</option>}
-              {indonesianVoices.length > 0 && <optgroup label="Bahasa Indonesia">{indonesianVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name}</option>)}</optgroup>}
-              {voices.filter((voice) => !voice.lang.toLowerCase().startsWith("id")).map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)}
-            </select>
-            <label htmlFor="device-rate" className="mt-3 flex justify-between text-xs font-bold"><span>Kecepatan pratinjau</span><span>{rate.toFixed(2)}×</span></label>
-            <input id="device-rate" type="range" min="0.7" max="1.2" step="0.05" value={rate} onChange={(event) => setRate(Number(event.target.value))} className="mt-2 w-full accent-[#176b50]" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={previewOnDevice} disabled={!text.trim()} className="min-h-11 rounded-lg bg-[#176b50] px-4 py-2 text-sm font-bold text-white disabled:opacity-40">▶ Dengarkan</button>
-              <button type="button" onClick={pausePreview} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Jeda / lanjut</button>
-              <button type="button" onClick={stopPreview} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Berhenti</button>
-            </div>
-            <p aria-live="polite" className="mt-2 text-xs text-slate-600">{previewStatus}</p>
+          <textarea value={text} onChange={(event) => { setText(event.target.value); setCopyStatus(""); }} maxLength={MAX_TEXT} rows={8} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-7 outline-none focus:border-[#176b50] focus:ring-2 focus:ring-emerald-100" placeholder="Tulis atau tempel naskah di sini…" />
+          <div className="mt-2 flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={copyText} className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Salin teks</button>
+            <button type="button" onClick={() => setText("")} className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Bersihkan</button>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-slate-500">{text.length.toLocaleString("id-ID")} / 500 karakter</span>
-            <button
-              type="button"
-              onClick={copyText}
-              disabled={!text.trim()}
-              className="min-h-11 rounded-xl bg-[#176b50] px-5 py-2.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Salin naskah
-            </button>
-          </div>
-          {copyStatus && (
-            <p role="status" aria-live="polite" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm leading-6 text-emerald-900">
-              {copyStatus}
-            </p>
-          )}
+          {copyStatus && <p role="status" className="mt-2 text-xs text-emerald-800">{copyStatus}</p>}
         </section>
 
         <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-          <h2 className="text-lg font-extrabold">Dengarkan contoh suara ArboTTS</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
-            Ini sampel rekaman hasil model ArboTTS Nina dan Omar 22,05 kHz FP32 dari repositori resmi. Sampel ini untuk membandingkan karakter suara; studio browser yang dibuka dari tombol utama memakai model ringkas Paradee-8M.
-          </p>
+          <h2 className="text-lg font-extrabold">2. Pilih karakter suara</h2>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {Object.entries({
+              arbo: "Penyiar berita formal dan tegas",
+              bimo: "Bariton berat untuk dokumenter",
+              dimas: "Pria muda, kasual dan energik",
+              danu: "Narator tenang untuk cerita dan buku",
+              bayu: "Penyiar radio dinamis",
+            }).map(([key, description]) => (
+              <button key={key} type="button" onClick={() => setSpeaker(key)} aria-pressed={speaker === key} className={"rounded-xl border p-3 text-left " + (speaker === key ? "border-[#176b50] bg-emerald-50 ring-1 ring-[#176b50]" : "border-slate-200 bg-white")}>
+                <span className="block text-sm font-extrabold">{key.charAt(0).toUpperCase() + key.slice(1)}</span>
+                <span className="mt-1 block text-xs leading-5 text-slate-600">{description}</span>
+              </button>
+            ))}
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-sm font-extrabold">Nina · suara perempuan</p>
-              <audio controls preload="none" className="mt-2 w-full" src="https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/main/samples/nina_fp32_sample01.wav">
-                Browser tidak mendukung pemutar audio.
-              </audio>
+            <div>
+              <label className="block text-sm font-bold">Bahasa pengucapan</label>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setLanguage("id")} aria-pressed={language === "id"} className={"min-h-11 rounded-lg border text-sm font-bold " + (language === "id" ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200")}>Indonesia</button>
+                <button type="button" onClick={() => setLanguage("en")} aria-pressed={language === "en"} className={"min-h-11 rounded-lg border text-sm font-bold " + (language === "en" ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200")}>English</button>
+              </div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-sm font-extrabold">Omar · suara laki-laki</p>
-              <audio controls preload="none" className="mt-2 w-full" src="https://raw.githubusercontent.com/ARBO-TEAM/arbotts-demo/main/samples/omar_fp32_sample01.wav">
-                Browser tidak mendukung pemutar audio.
-              </audio>
+            <div>
+              <label htmlFor="arbo-speed" className="flex justify-between text-sm font-bold"><span>Kecepatan bicara</span><span>{speed.toFixed(2)}×</span></label>
+              <input id="arbo-speed" type="range" min="0.5" max="1.5" step="0.05" value={speed} onChange={(event) => setSpeed(Number(event.target.value))} className="mt-4 w-full accent-[#176b50]" />
+              <div className="flex justify-between text-xs text-slate-500"><span>Pelan</span><span>Cepat</span></div>
             </div>
           </div>
         </section>
 
         <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-          <h2 className="text-lg font-extrabold">Cara membuat audio</h2>
-          <ol className="mt-3 space-y-3 text-sm leading-6 text-slate-700">
-            <li><strong>1. Salin naskah</strong> dari kotak di atas atau siapkan teks sendiri.</li>
-            <li><strong>2. Buka studio ArboTTS</strong>, tempel naskah, lalu pilih suara dan kecepatan.</li>
-            <li><strong>3. Tekan tombol sintesis</strong>. Tunggu mesin selesai memproses teks.</li>
-            <li><strong>4. Dengarkan hasilnya</strong> dan unduh audio WAV jika sudah sesuai.</li>
-          </ol>
-        </section>
-
-        <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
-          <h2 className="font-extrabold text-amber-950">Yang perlu diketahui sebelum mulai</h2>
-          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-amber-950/85">
-            <li>Model browser Paradee-8M berukuran sekitar 9 MB dan perlu diunduh pada pemakaian pertama. Browser dapat menyimpannya di cache untuk pemakaian berikutnya.</li>
-            <li>Proses sintesis berjalan di perangkat. Kecepatan dan hasil suara bergantung pada HP, browser, serta kualitas model.</li>
-            <li>Studio ini menggunakan mesin dan situs resmi ArboTTS. TUNTAS tidak meng-host mesin atau menyimpan naskah dan audio.</li>
-            <li>Gunakan fitur adaptasi suara hanya dengan rekaman milik sendiri atau yang sudah mendapat izin. Fitur itu bukan kloning identitas suara penuh.</li>
-          </ul>
-        </section>
-
-        <details className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <summary className="cursor-pointer px-4 py-4 text-sm font-extrabold">
-            Coba studio langsung di halaman ini (opsional)
-          </summary>
-          <div className="border-t border-slate-100 p-2 sm:p-3">
-            <p className="px-2 py-2 text-xs leading-5 text-slate-500">
-              Jika tampilan tertanam terasa sempit di HP, gunakan tombol “Buka mesin TTS sekarang” di bagian atas.
-            </p>
-            <iframe
-              src={ARBO_STUDIO_URL}
-              title="Studio TTS resmi ArboTTS"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              className="h-[72svh] min-h-[560px] w-full rounded-xl border-0 bg-white"
-              allow="autoplay; clipboard-read; clipboard-write"
-            />
+          <h2 className="text-lg font-extrabold">3. Generate audio</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-600">Pertama kali, browser mengunduh model sekitar 9 MB. Pemakaian berikutnya mencoba memakai cache perangkat. Teks panjang otomatis dibagi menjadi beberapa bagian agar lebih aman untuk memori HP.</p>
+          <button type="button" onClick={generate} disabled={busy || !text.trim()} className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#176b50] px-5 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            {busy ? "Memproses suara…" : "▶ Generate suara"}
+          </button>
+          <div className="mt-3 rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold"><span>Status mesin</span><span>{progress}%</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-[#176b50] transition-all" style={{ width: progress + "%" }} /></div>
+            <p role="status" aria-live="polite" className="mt-2 text-sm leading-6 text-slate-700">{status}</p>
           </div>
-        </details>
+        </section>
 
+        {audioUrl && (
+          <section ref={audioRef} className="mt-4 rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="text-lg font-extrabold">4. Dengarkan dan unduh</h2>
+            <p className="mt-1 text-sm text-slate-600">{duration.toFixed(1)} detik · {chunkCount} bagian · WAV mono 24 kHz</p>
+            <audio controls preload="metadata" src={audioUrl} className="mt-4 w-full">Browser tidak mendukung pemutar audio.</audio>
+            <a href={audioUrl} download={audioName} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#10251c] px-5 py-3 text-sm font-extrabold text-white">⬇ Unduh audio WAV</a>
+          </section>
+        )}
+
+        <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+          <strong>Catatan penggunaan:</strong> sintesis berjalan di HP atau komputer, bukan di server TUNTAS. Kualitas dan kecepatan bergantung pada kemampuan perangkat. Model diambil dari repositori resmi ArboTTS; runtime ONNX Web dimuat dari jsDelivr. Tidak ada API berbayar atau akun yang diperlukan.
+        </section>
         <footer className="mt-5 border-t border-slate-200 pt-4 text-xs leading-6 text-slate-500">
-          Mesin: <a className="font-bold text-[#176b50] underline" href="https://github.com/ARBO-TEAM/arbotts-demo" target="_blank" rel="noopener noreferrer">ARBO-TEAM/arbotts-demo</a>
-          {" · "}
-          Kode demo upstream berlisensi MIT. Model dan aset mengikuti ketentuan lisensi masing-masing; TUNTAS hanya mengakses studio resmi dan tidak mendistribusikan ulang bobot model.
+          Mesin browser: <a className="font-bold text-[#176b50] underline" href="https://github.com/ARBO-TEAM/arbotts-demo" target="_blank" rel="noopener noreferrer">ARBO-TEAM/arbotts-demo</a> ·
+          <a className="ml-1 font-bold text-[#176b50] underline" href="https://github.com/ARBO-TEAM/arboTTS" target="_blank" rel="noopener noreferrer">Proyek ArboTTS</a>.
+          Kode engine yang disertakan mengikuti atribusi dan lisensi MIT ArboTTS. Model ONNX dan ONNX Runtime Web dimuat dari sumber masing-masing.
         </footer>
       </div>
     </main>
