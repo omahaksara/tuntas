@@ -235,15 +235,16 @@ export default function VoiceStudio() {
           speed: new runtime.Tensor("float32", new Float32Array([speed]), [1]),
         };
         const result = await sessionRef.current!.run(feeds);
-        let pcm = new Float32Array(result.waveform.data);
-        pcm = await engine.applyAcousticDsp(pcm, 24000, voice.dsp);
-        pcm = engine.peakNormalize(pcm, 0.95);
+        const rawPcm = new Float32Array(result.waveform.data);
+        const filteredPcm = await engine.applyAcousticDsp(rawPcm, 24000, voice.dsp);
+        const normalizedPcm = engine.peakNormalize(filteredPcm, 0.95);
+        const pcm = new Float32Array(normalizedPcm);
         audioParts.push(pcm);
         totalSamples += pcm.length;
-        if (index < chunks.length - 1) totalSamples += Math.round(24000 * 0.22);
         setProgress(Math.round(((index + 1) / chunks.length) * 100));
       }
       if (!audioParts.length) throw new Error("Tidak ada fonem yang dapat diubah menjadi suara.");
+      totalSamples += Math.max(0, audioParts.length - 1) * Math.round(24000 * 0.22);
       const combined = new Float32Array(totalSamples);
       let cursor = 0;
       audioParts.forEach((part, index) => {
