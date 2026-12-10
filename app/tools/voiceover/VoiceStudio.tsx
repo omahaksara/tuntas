@@ -1,65 +1,173 @@
 "use client";
 
+import { useState } from "react";
+
 const ARBO_STUDIO_URL = "https://arbo-team.github.io/arbotts-demo/";
+const EXAMPLES = {
+  berita:
+    "Selamat pagi. Berikut informasi hari ini. Pemerintah daerah terus meningkatkan layanan publik agar masyarakat dapat memperoleh informasi dengan lebih cepat, mudah, dan transparan.",
+  cerita:
+    "Ada buku yang tidak benar-benar selesai ketika halaman terakhir ditutup. Kadang, satu kalimat justru tinggal lebih lama di kepala, menemani kita memahami hal-hal yang sebelumnya sulit dijelaskan.",
+};
+
+type ExampleKey = keyof typeof EXAMPLES;
 
 export default function VoiceStudio() {
+  const [example, setExample] = useState<ExampleKey>("berita");
+  const [text, setText] = useState(EXAMPLES.berita);
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus("Teks tersalin. Buka studio lalu tempel di kolom naskah.");
+    } catch {
+      setCopyStatus("Salin manual: tekan lama teks di atas, pilih Salin, lalu tempel di studio.");
+    }
+  }
+
+  function chooseExample(key: ExampleKey) {
+    setExample(key);
+    setText(EXAMPLES[key]);
+    setCopyStatus("");
+  }
+
   return (
-    <main className="min-h-screen bg-[#08110f] px-3 py-5 text-slate-100 sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-6xl">
-        <a href="/tuntas/" className="text-xs font-bold tracking-[.2em] text-emerald-300">
-          TUNTAS / CREATOR TOOLS
+    <main className="min-h-screen bg-[#f6f8f5] px-3 py-5 text-[#17221e] sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-4xl">
+        <a href="/tuntas/" className="text-xs font-extrabold tracking-[.16em] text-[#176b50]">
+          ← KEMBALI KE TUNTAS
         </a>
-        <header className="mt-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-300">
-              Voice Studio · ArboTTS
-            </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-5xl">
-              Teks jadi <span className="text-emerald-300">suara.</span>
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-              Mesin suara Indonesia berjalan langsung di browser. Tulis naskah, pilih persona,
-              dengarkan hasilnya, lalu unduh audio WAV.
-            </p>
-          </div>
+
+        <header className="mt-5 rounded-3xl bg-[#10251c] p-5 text-white sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-300">
+            Creator Studio · Text to Speech
+          </p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
+            Ubah tulisan jadi <span className="text-emerald-300">suara.</span>
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">
+            Buat voice-over berita, cerita buku, materi belajar, atau naskah konten.
+            Mesin ArboTTS berjalan di browser perangkatmu, bukan di server TUNTAS.
+          </p>
           <a
             href={ARBO_STUDIO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl bg-emerald-300 px-4 py-3 text-sm font-black text-[#07110d]"
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-300 px-5 py-3 text-center text-sm font-black text-[#10251c] sm:w-auto"
           >
-            Buka studio penuh ↗
+            Buka mesin TTS sekarang ↗
           </a>
+          <p className="mt-2 text-xs text-white/60">
+            Membuka studio resmi ArboTTS di tab baru agar lebih leluasa di HP.
+          </p>
         </header>
 
-        <section className="mt-5 rounded-2xl border border-emerald-300/20 bg-emerald-300/[.06] p-4">
-          <p className="text-sm font-bold text-emerald-100">Mesin utama: ArboTTS Paradee-8M</p>
-          <p className="mt-1 text-xs leading-5 text-slate-300">
-            Pemrosesan suara dilakukan di perangkat melalui WebAssembly. Unduhan model pertama
-            sekitar 9 MB; model dapat disimpan di cache browser. Tidak perlu memasukkan API key
-            atau alamat server sendiri.
+        <section className="mt-4 rounded-2xl border border-[#176b50]/15 bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold">Coba dengan naskah contoh</h2>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+              Siap disalin
+            </span>
+          </div>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            Pilih contoh, ubah teks bila perlu, salin, lalu tempel ke kolom teks di studio ArboTTS.
           </p>
-          <p className="mt-2 text-xs leading-5 text-amber-200">
-            Catatan: fitur adaptasi karakter suara pada demo bukan kloning identitas suara penuh.
-            Gunakan rekaman milik sendiri atau yang sudah mendapat izin.
-          </p>
-        </section>
-
-        <section className="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-white">
-          <iframe
-            src={ARBO_STUDIO_URL}
-            title="ArboTTS Voice Studio"
-            loading="eager"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="h-[82vh] min-h-[760px] w-full border-0 bg-white sm:min-h-[820px]"
-            allow="autoplay; clipboard-read; clipboard-write"
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => chooseExample("berita")}
+              aria-pressed={example === "berita"}
+              className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${example === "berita" ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200 bg-white text-slate-600"}`}
+            >
+              Naskah berita
+            </button>
+            <button
+              type="button"
+              onClick={() => chooseExample("cerita")}
+              aria-pressed={example === "cerita"}
+              className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${example === "cerita" ? "border-[#176b50] bg-emerald-50 text-[#14563f]" : "border-slate-200 bg-white text-slate-600"}`}
+            >
+              Cerita buku
+            </button>
+          </div>
+          <label htmlFor="tts-example" className="mt-4 block text-sm font-bold">
+            Naskah yang akan disalin
+          </label>
+          <textarea
+            id="tts-example"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+              setCopyStatus("");
+            }}
+            rows={6}
+            maxLength={12000}
+            className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-7 outline-none focus:border-[#176b50] focus:ring-2 focus:ring-emerald-100"
+            placeholder="Tulis atau tempel naskahmu di sini..."
           />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-slate-500">{text.length.toLocaleString("id-ID")} / 12.000 karakter</span>
+            <button
+              type="button"
+              onClick={copyText}
+              disabled={!text.trim()}
+              className="min-h-11 rounded-xl bg-[#176b50] px-5 py-2.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Salin naskah
+            </button>
+          </div>
+          {copyStatus && (
+            <p role="status" aria-live="polite" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm leading-6 text-emerald-900">
+              {copyStatus}
+            </p>
+          )}
         </section>
 
-        <p className="mt-3 text-center text-xs leading-5 text-slate-400">
-          Jika studio tidak tampil di dalam halaman, tekan “Buka studio penuh”. Pada pemakaian
-          pertama, tunggu model selesai dimuat sebelum membuat audio.
-        </p>
+        <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-extrabold">Cara membuat audio</h2>
+          <ol className="mt-3 space-y-3 text-sm leading-6 text-slate-700">
+            <li><strong>1. Salin naskah</strong> dari kotak di atas atau siapkan teks sendiri.</li>
+            <li><strong>2. Buka studio ArboTTS</strong>, tempel naskah, lalu pilih suara dan kecepatan.</li>
+            <li><strong>3. Tekan tombol sintesis</strong>. Tunggu mesin selesai memproses teks.</li>
+            <li><strong>4. Dengarkan hasilnya</strong> dan unduh audio WAV jika sudah sesuai.</li>
+          </ol>
+        </section>
+
+        <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+          <h2 className="font-extrabold text-amber-950">Yang perlu diketahui sebelum mulai</h2>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-amber-950/85">
+            <li>Model browser Paradee-8M berukuran sekitar 9 MB dan perlu diunduh pada pemakaian pertama. Browser dapat menyimpannya di cache untuk pemakaian berikutnya.</li>
+            <li>Proses sintesis berjalan di perangkat. Kecepatan dan hasil suara bergantung pada HP, browser, serta kualitas model.</li>
+            <li>Studio ini menggunakan mesin dan situs resmi ArboTTS. TUNTAS tidak meng-host mesin atau menyimpan naskah dan audio.</li>
+            <li>Gunakan fitur adaptasi suara hanya dengan rekaman milik sendiri atau yang sudah mendapat izin. Fitur itu bukan kloning identitas suara penuh.</li>
+          </ul>
+        </section>
+
+        <details className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <summary className="cursor-pointer px-4 py-4 text-sm font-extrabold">
+            Coba studio langsung di halaman ini (opsional)
+          </summary>
+          <div className="border-t border-slate-100 p-2 sm:p-3">
+            <p className="px-2 py-2 text-xs leading-5 text-slate-500">
+              Jika tampilan tertanam terasa sempit di HP, gunakan tombol “Buka mesin TTS sekarang” di bagian atas.
+            </p>
+            <iframe
+              src={ARBO_STUDIO_URL}
+              title="Studio TTS resmi ArboTTS"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="h-[72svh] min-h-[560px] w-full rounded-xl border-0 bg-white"
+              allow="autoplay; clipboard-read; clipboard-write"
+            />
+          </div>
+        </details>
+
+        <footer className="mt-5 border-t border-slate-200 pt-4 text-xs leading-6 text-slate-500">
+          Mesin: <a className="font-bold text-[#176b50] underline" href="https://github.com/ARBO-TEAM/arbotts-demo" target="_blank" rel="noopener noreferrer">ARBO-TEAM/arbotts-demo</a>
+          {" · "}
+          Kode demo upstream berlisensi MIT. Model dan aset mengikuti ketentuan lisensi masing-masing; TUNTAS hanya mengakses studio resmi dan tidak mendistribusikan ulang bobot model.
+        </footer>
       </div>
     </main>
   );
