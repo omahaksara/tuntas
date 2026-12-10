@@ -56,7 +56,7 @@ npm run dev
 
 ## Status
 
-Current working modules: PDF merge/extract/rotate, QR generation, image resize/crop/format conversion, media conversion and trimming (browser codec support varies), audio playback with 10-band EQ, stereo mixer, compressor, spectrum analyzer, WebM/Opus output recording, business cost/profit estimates, a local-first task and notes workspace, and a guided TTS handoff to the official ArboTTS browser studio. The TTS route does not host its own inference engine; see `docs/voice-studio.md` for the exact workflow and limitations. The workspace stores data only in the current browser and offers JSON backup/import. Cloud sync, accounts, OCR, full Office conversion, billing, and a real AI model/provider are not yet connected.
+Current working modules: PDF merge/extract/rotate, QR generation, image resize/crop/format conversion, media conversion and trimming (browser codec support varies), audio playback with 10-band EQ, stereo mixer, compressor, spectrum analyzer, WebM/Opus output recording, business cost/profit estimates, a local-first task and notes workspace, and an embedded ArboTTS Paradee-8M browser TTS studio with local synthesis and WAV export. The TTS route embeds the ArboTTS Paradee-8M browser engine and exports WAV locally; see `docs/voice-studio.md` for the exact workflow and limitations. The workspace stores data only in the current browser and offers JSON backup/import. Cloud sync, accounts, OCR, full Office conversion, billing, and a real AI model/provider are not yet connected.
 
 ## Hosting and cost policy
 
