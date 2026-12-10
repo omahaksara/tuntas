@@ -39,4 +39,4 @@ Voice Studio tersedia di `/tuntas/tools/voiceover/`.
 7. Uji teks beberapa paragraf dan pastikan hasil digabung menjadi satu WAV.
 8. Uji kegagalan jaringan/cache dan pastikan UI menampilkan pesan gagal, bukan status sukses palsu.
 
-Status validasi: GitHub Actions build berhasil pada commit `012c3d6c5d41cd73cad058522b8d5fa5e1a979ef` (run 48441369043). Pengujian sintesis nyata pada Android Chrome, hasil WAV, dan cache setelah reload masih harus diperiksa sebelum merge ke `main`.
+Status validasi: GitHub Actions `build` berhasil pada commit `df896ca4dae019230c2b3a8c524177c5b0e69cf8` (run 48441499623). Ini membuktikan build statis berhasil, bukan bahwa suara sudah diuji di perangkat. Pengujian sintesis nyata pada Android Chrome, pemutaran/unduhan WAV, dan cache setelah reload masih harus diperiksa sebelum merge ke `main`.
