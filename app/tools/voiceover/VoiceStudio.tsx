@@ -21,18 +21,15 @@ export default function VoiceStudio() {
   const [script, setScript] = useState("Eh, akhirnya datang juga buku yang kemarin aku pesan.\n\nCoba kita buka... hmm, sampulnya bagus juga. Tapi aku paling penasaran sama bagian dalamnya.");
   const [mode, setMode] = useState("unboxing");
   const [copied, setCopied] = useState("");
-  const [apiKey, setApiKey] = useState("");
   const [voice, setVoice] = useState("omar");
   const [speed, setSpeed] = useState(0.92);
   const [audioUrl, setAudioUrl] = useState("");
-  const [status, setStatus] = useState("Masukkan kunci akses server untuk mulai membuat audio.");
+  const [status, setStatus] = useState("Siap membuat audio menggunakan server ArboTTS.");
   const [busy, setBusy] = useState(false);
   const [usedToday, setUsedToday] = useState(0);
   const selectedMode = modes.find((item) => item.value === mode) ?? modes[0];
 
   useEffect(() => {
-    const savedKey = window.localStorage.getItem("omahaksara-arbo-api-key") || "";
-    setApiKey(savedKey);
     try {
       const savedUsage = JSON.parse(window.localStorage.getItem("omahaksara-arbo-daily-usage") || "{}");
       const count = savedUsage.day === todayKey() ? Number(savedUsage.count) || 0 : 0;
@@ -84,10 +81,6 @@ ${script.trim()}
       setStatus("Naskah masih kosong.");
       return;
     }
-    if (!apiKey.trim()) {
-      setStatus("Masukkan kunci akses server terlebih dahulu.");
-      return;
-    }
     if (script.trim().length > 1800) {
       setStatus("Naskah terlalu panjang. Batas saat ini 1.800 karakter per proses.");
       return;
@@ -98,14 +91,11 @@ ${script.trim()}
     }
 
     setBusy(true);
-    setStatus("Menghubungi server ArboTTS dan menyiapkan suara. Proses pertama bisa lebih lama karena model perlu dimuat.");
+    setStatus("Menghubungi server ArboTTS. Proses pertama bisa lebih lama karena model perlu dimuat.");
     try {
       const response = await fetch(`${ARBO_API_URL}/v1/audio/speech`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey.trim()}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ input: script.trim(), voice, lang: "id", speed }),
       });
       if (!response.ok) {
@@ -122,17 +112,12 @@ ${script.trim()}
       const nextCount = usedToday + 1;
       setUsedToday(nextCount);
       window.localStorage.setItem("omahaksara-arbo-daily-usage", JSON.stringify({ day: todayKey(), count: nextCount }));
-      setStatus(`Audio siap. Pemakaian perangkat hari ini: ${nextCount}/${DAILY_DEVICE_LIMIT}. Unduh WAV atau dengarkan langsung.`);
+      setStatus(`Audio siap. Pemakaian perangkat hari ini: ${nextCount}/${DAILY_DEVICE_LIMIT}. Dengarkan atau unduh WAV.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Gagal membuat audio. Coba lagi.");
     } finally {
       setBusy(false);
     }
-  }
-
-  function saveApiKey(value: string) {
-    setApiKey(value);
-    window.localStorage.setItem("omahaksara-arbo-api-key", value);
   }
 
   return (
@@ -168,10 +153,7 @@ ${script.trim()}
           <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4 sm:p-5">
             <p className="text-sm font-bold">02 · Mesin Suara ArboTTS</p>
             <p className="mt-1 text-xs leading-5 text-slate-400">Menggunakan model v3 yang didokumentasikan berlisensi Apache 2.0 untuk penggunaan komersial.</p>
-            <label className="mt-5 block text-xs font-semibold text-slate-300" htmlFor="voice-api-key">Kunci akses server</label>
-            <input id="voice-api-key" type="password" autoComplete="off" value={apiKey} onChange={(event) => saveApiKey(event.target.value)} placeholder="Tempel kunci akses dari pengelola server" className="mt-2 w-full rounded-xl border border-white/10 bg-[#101d19] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-300" />
-            <p className="mt-2 text-[11px] leading-5 text-slate-500">Kunci disimpan di browser ini saja dan tidak dimasukkan ke repository.</p>
-            <label className="mt-4 block text-xs font-semibold text-slate-300" htmlFor="voice-choice">Karakter suara</label>
+            <label className="mt-5 block text-xs font-semibold text-slate-300" htmlFor="voice-choice">Karakter suara</label>
             <select id="voice-choice" value={voice} onChange={(event) => setVoice(event.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#101d19] px-3 py-3 text-sm text-white outline-none focus:border-emerald-300">
               <option value="omar">Omar v3.1 · laki-laki</option>
               <option value="nina">Nina v3.0 · perempuan</option>
@@ -182,7 +164,7 @@ ${script.trim()}
             <div className="mt-5 rounded-xl border border-emerald-300/15 bg-emerald-300/[.05] p-3">
               <div className="flex items-center justify-between text-xs"><span className="font-semibold text-emerald-100">Batas harian perangkat</span><span className="font-bold text-emerald-200">{usedToday}/{DAILY_DEVICE_LIMIT}</span></div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-300" style={{ width: `${Math.min(100, (usedToday / DAILY_DEVICE_LIMIT) * 100)}%` }} /></div>
-              <p className="mt-2 text-[10px] leading-4 text-slate-500">Penghitung lokal pada browser ini, bukan kuota global server. Batas platform Vercel tetap berlaku terpisah.</p>
+              <p className="mt-2 text-[10px] leading-4 text-slate-500">Penghitung lokal pada browser ini. Server juga memiliki pembatasan sementara per instance; bukan kuota global permanen.</p>
             </div>
           </div>
         </section>
@@ -197,7 +179,7 @@ ${script.trim()}
         </section>
 
         <footer className="mt-4 rounded-xl border border-white/10 p-4 text-xs leading-5 text-slate-400">
-          Mesin suara menggunakan ArboTTS. Versi Nina v3 dan Omar v3 dipilih untuk penggunaan komersial berdasarkan model card upstream. Voice cloning dan model legacy non-komersial tidak diaktifkan. Jangan masukkan data pribadi atau rekaman suara orang lain tanpa izin.
+          Mesin suara menggunakan ArboTTS. Nina v3 dan Omar v3 dipilih berdasarkan model card upstream. Voice cloning dan model legacy non-komersial tidak diaktifkan. Jangan masukkan data pribadi atau rekaman suara orang lain tanpa izin.
         </footer>
       </div>
     </main>
