@@ -16,9 +16,9 @@ The UI includes:
 ## Engine and licensing policy
 
 - The backend exposes only upstream ArboTTS Nina v3 and Omar v3 tiers. The upstream model card lists these model weights as Apache-2.0 and the source code as MIT.
-- Legacy v2 model weights are marked CC BY-NC-SA 4.0 and are not exposed by this wrapper.
+- A minimal set of upstream MIT source modules is vendored in backend/arbotts-api/vendor/arbotts to avoid pulling in the optional PyTorch voice-cloning stack and other unnecessary large dependencies. The upstream MIT license is included alongside the vendor source.
+- Legacy v2 model weights are not exposed.
 - Voice cloning is disabled. Its model and dependency lineage needs a separate commercial-use review before it can be offered.
-- The wrapper accepts Indonesian and English, but the TUNTAS UI currently selects Indonesian.
 - The upstream API returns WAV. This integration does not claim MP3 export.
 
 ## Backend architecture
@@ -27,10 +27,10 @@ The UI includes:
 - Runtime target: Vercel Python / FastAPI, separate project root directory backend/arbotts-api.
 - API endpoint: POST /v1/audio/speech
 - Health endpoint: GET /health
-- No API key is exposed in the static frontend. CORS allows the configured TUNTAS origin by default.
 - Model weights are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download model weights again.
 - The API wrapper limits each input to 1,800 characters, speed to 0.75–1.25x, and exposes only Nina/Omar v3.
 - The server applies a best-effort per-IP, per-instance daily guard. It is not a hard global quota: Vercel serverless instances do not share in-memory counters, and cold starts reset them. CORS is a browser policy, not authentication; the endpoint can be called outside a browser.
+- The static UI points to the Vercel preview alias for the feature branch. Before merge/production, update it to the production project domain and verify the production alias.
 
 ## Quota and cost boundaries
 
@@ -48,4 +48,4 @@ The UI includes:
 
 ## Validation status
 
-Source code has been prepared in the feature branch. A successful deployment, model download, live WAV generation, and playback/download test are still required before production release.
+Source code has been prepared in the feature branch. A successful Vercel deployment, model download, live WAV generation, and playback/download test are still required before production release.
