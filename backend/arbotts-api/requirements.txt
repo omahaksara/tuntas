@@ -1,10 +1,4 @@
 fastapi>=0.115,<1
-numpy>=1.24
+uvicorn>=0.30
 soundfile>=0.12
-onnxruntime>=1.17
-phonemizer>=3.2.1
-espeakng-loader>=0.1
-scipy>=1.10
-librosa>=0.10
-huggingface-hub>=0.20
-git+https://github.com/ARBO-TEAM/arboTTS.git@49b73c75a7e5b1156e1dda685181e35fee3043d5
+arbotts[web] @ git+https://github.com/ARBO-TEAM/arboTTS.git@49b73c75a7e5b1156e1dda685181e35fee3043d5
