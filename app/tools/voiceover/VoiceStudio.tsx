@@ -16,6 +16,22 @@ export default function VoiceStudio() {
   const [script, setScript] = useState("Eh, akhirnya datang juga buku yang kemarin aku pesan.\n\nCoba kita buka... hmm, sampulnya bagus juga. Tapi aku paling penasaran sama bagian dalamnya.");
   const [mode, setMode] = useState("unboxing");
   const [copied, setCopied] = useState("");
+  const [speechRate, setSpeechRate] = useState(0.9);
+  const [speechPitch, setSpeechPitch] = useState(0.95);
+  const [speechStatus, setSpeechStatus] = useState("Preview menggunakan suara bawaan browser/perangkat.");
+  function playBrowserSpeech() {
+    if (!script.trim() || !( "speechSynthesis" in window)) { setSpeechStatus("Browser belum mendukung atau naskah kosong."); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(script.trim());
+    utterance.lang = "id-ID"; utterance.rate = speechRate; utterance.pitch = speechPitch;
+    const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("id"));
+    if (voice) utterance.voice = voice;
+    utterance.onstart = () => setSpeechStatus("Sedang membaca. Suara mengikuti ketersediaan perangkat.");
+    utterance.onend = () => setSpeechStatus("Selesai. Preview ini bukan file audio AI.");
+    utterance.onerror = () => setSpeechStatus("Pembacaan gagal atau dihentikan browser.");
+    window.speechSynthesis.speak(utterance);
+  }
+  function stopBrowserSpeech() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setSpeechStatus("Pembacaan dihentikan."); }
   const selectedMode = modes.find((item) => item.value === mode) ?? modes[0];
 
   const coachPrompt = useMemo(() => `Kamu adalah Voice Coach Belajar Santuy, pelatih naskah lisan Bahasa Indonesia.
@@ -107,6 +123,14 @@ ${script.trim()}
           </div>
         </section>
 
+        <section className="mt-5 rounded-2xl border border-amber-300/20 bg-amber-300/[.04] p-4 sm:p-5">
+          <p className="text-sm font-bold">03 · Preview suara langsung (gratis)</p>
+          <p className="mt-2 text-xs leading-5 text-slate-300">Dengarkan naskah menggunakan suara Bahasa Indonesia bawaan browser/perangkat. Tidak perlu API key. Pilihan suara bergantung perangkat; fitur ini hanya preview, bukan voice cloning atau unduhan WAV/MP3.</p>
+          <label className="mt-4 block text-xs font-semibold text-slate-300">Tempo: {speechRate.toFixed(2)}x<input type="range" min="0.65" max="1.25" step="0.05" value={speechRate} onChange={(event) => setSpeechRate(Number(event.target.value))} className="mt-3 w-full accent-amber-300" /></label>
+          <label className="mt-4 block text-xs font-semibold text-slate-300">Tinggi nada: {speechPitch.toFixed(2)}<input type="range" min="0.65" max="1.35" step="0.05" value={speechPitch} onChange={(event) => setSpeechPitch(Number(event.target.value))} className="mt-3 w-full accent-amber-300" /></label>
+          <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={playBrowserSpeech} className="rounded-xl bg-amber-300 px-4 py-3 text-sm font-extrabold text-[#17120a]">▶ Dengarkan preview</button><button type="button" onClick={stopBrowserSpeech} className="rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-slate-200">■ Berhenti</button></div>
+          <p role="status" aria-live="polite" className="mt-3 text-xs leading-5 text-slate-400">{speechStatus}</p>
+        </section>
         <section className="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#101d19] px-4 py-3">
             <div><p className="text-sm font-bold text-white">03 · Studio suara browser</p><p className="text-[11px] text-slate-400">ArboTTS resmi · pemrosesan upstream</p></div>
