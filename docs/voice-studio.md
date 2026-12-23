@@ -1,40 +1,50 @@
 # TUNTAS Voice Studio
 
-Voice Studio UI lives at `/tools/voiceover/`.
+Voice Studio UI lives at /tools/voiceover/.
 
-## Current implementation
+## Current direction
 
-- The TUNTAS page provides a **Voice Coach brief builder** for five creator modes: book unboxing, storytelling/reflection, honest review, ASMR, and affiliate recommendation.
-- The brief is copied to the user's clipboard for use with an AI writing assistant. The builder itself is not an LLM and does not claim to rewrite scripts automatically.
-- The official ArboTTS browser demo is embedded and can also be opened directly: https://arbo-team.github.io/arbotts-demo/
-- Google AI Studio is linked as an optional expressive TTS comparison path. Availability and free quota depend on Google's current account and product policy.
-- No paid API, paid fallback, billing connection, or server-side TTS key is configured.
+The Voice Studio now targets a hosted ArboTTS backend instead of sending users to Google AI Studio. The static TUNTAS GitHub Pages frontend calls a separate FastAPI service under backend/arbotts-api.
 
-## Voice Coach standard
+The UI includes:
+- Voice Coach brief builder for unboxing, storytelling/reflection, honest review, ASMR, and affiliate recommendation.
+- Indonesian speech generation through the ArboTTS v3 server endpoint.
+- Omar v3.1 (male) and Nina v3.0 (female) selection.
+- Speaking-speed control, WAV playback, and WAV download.
+- A local per-browser soft cap of 10 generated files per calendar day.
 
-- Speaker: adult Indonesian male, relaxed, warm, conversational, like a friend telling a story.
-- Delivery: natural spoken Indonesian, varied sentence length, context-aware fillers, breathing and pauses; no forced filler words.
-- Modes: unboxing (curious and spontaneous), storytelling (warm and reflective), review (clear and honest), ASMR (minimal narration), affiliate (informative and non-pushy).
-- Truthfulness: never invent book facts, product claims, reading experience, or creator experiences. Clearly flag missing information.
-- Outputs requested from the writing assistant: spoken script, separate delivery direction, and clean subtitles.
+## Engine and licensing policy
 
-## Engine limitations
+- The backend exposes only upstream ArboTTS Nina v3 and Omar v3 tiers. The upstream MODEL_CARD.md lists these model weights as Apache-2.0 and the source code as MIT.
+- Legacy v2 model weights are marked CC BY-NC-SA 4.0 and are not exposed by this wrapper.
+- Voice cloning is disabled. Its model and dependency lineage needs a separate commercial-use review before it can be offered.
+- The wrapper accepts Indonesian and English, but the TUNTAS UI currently selects Indonesian.
+- The upstream API returns WAV. This integration does not claim MP3 export.
 
-- ArboTTS is embedded from the upstream public browser demo. TUNTAS does not host its model weights or run an inference server.
-- Upstream describes client-side WebAssembly inference and a small model download. Performance, privacy, voice quality, and offline behavior must be tested on target devices rather than assumed.
-- The iframe is isolated: TUNTAS cannot inject text into it, control its synthesis, or receive generated audio through the current integration.
-- Gemini TTS is an external manual option through Google AI Studio, not a connected API integration. Do not claim guaranteed free usage; verify the account's current quota before generating.
-- No automatic paid fallback is allowed.
+## Backend architecture
 
-## Architecture and release notes
+- Backend source: backend/arbotts-api/
+- Runtime target: Vercel Python / FastAPI, separate project root directory backend/arbotts-api.
+- API endpoint: POST /v1/audio/speech
+- Health endpoint: GET /health
+- Authentication: Bearer token from the Vercel environment variable ARBO_API_KEY. Never commit this key or put it in the public frontend bundle.
+- Model weights are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download model weights again.
+- The API wrapper limits each input to 1,800 characters, speed to 0.75–1.25x, and exposes only Nina/Omar v3.
 
-TUNTAS is deployed as a static GitHub Pages app. It cannot run Next.js API routes or host a persistent inference service in this deployment. The current Voice Coach therefore prepares prompts locally and links to external synthesis tools.
+## Quota and cost boundaries
 
-Do not copy or redistribute upstream model files until the model, voice, and dependency licenses have been verified separately. The upstream demo remains the source of inference in this release.
+- The UI's 10-audio daily counter is stored in the user's browser. It is a per-device convenience limit, not a secure global quota; clearing browser storage or using another device can reset it.
+- Vercel Hobby provides monthly platform allowances, not a dedicated daily TTS quota. A persistent usage database or rate-limit service is required before claiming a hard shared daily limit.
+- No paid model API, paid fallback, or automatic upgrade is configured. If the free Vercel allowance is exhausted, generation may pause until the platform allowance resets.
+- Do not describe the backend as live until its Vercel deployment passes a health check and a real synthesis request.
 
-## Free built-in browser preview (added in Voice Studio improvement)
+## Security and privacy
 
-- A local preview panel uses the browser Web Speech API (`SpeechSynthesis`) to read the current text with an `id-ID` language hint and controls for speech rate and pitch.
-- It uses voices already installed or exposed by the user's browser/operating system. Availability and naturalness vary by device; some browsers may not provide an Indonesian voice.
-- This preview needs no API key and sends no text to a TUNTAS server. It is not neural voice cloning and does not create downloadable WAV/MP3 files.
-- The ArboTTS embed and manual Google AI Studio links remain intact. TUNTAS still does not claim hosted AI inference or unlimited free cloud generation.
+- Keep the API key private. The user enters it into the Voice Studio; it is saved in that browser's localStorage and is not committed to GitHub.
+- Only the configured TUNTAS origin is allowed by default through CORS.
+- Do not send personal, confidential, or sensitive text to the service.
+- Voice cloning is not enabled, and users must never clone or impersonate another person without explicit permission.
+
+## Validation status
+
+Source code has been prepared in the feature branch. A successful deployment, model download, live WAV generation, and playback/download test are still required before production release.
