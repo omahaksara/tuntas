@@ -107,16 +107,21 @@ def create_speech(req: SpeechRequest, request: Request):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Mesin suara gagal memproses naskah: {type(exc).__name__}") from exc
 
+
 @app.get("/_internal/self-test")
-def self_test():
-    """Temporary deployment verification route; remove after first live inference test."""
+def self_test(voice: str = "omar"):
+    """Temporary deployment verification route; remove after testing both model tiers."""
     import numpy as np
+    if voice not in {"omar", "nina"}:
+        raise HTTPException(status_code=400, detail="voice must be omar or nina")
+    tier = "nina-v3" if voice == "nina" else "omar-v3"
+    speaker = "arba" if voice == "nina" else "arbo"
     with _engine_lock:
-        engine = get_engine("omar-v3")
+        engine = get_engine(tier)
         audio, latency_ms = engine.synthesize(
             text="Halo, ini uji suara Omah Aksara. Semoga harimu menyenangkan.",
             lang="id",
-            speaker="arbo",
+            speaker=speaker,
             speed=0.92,
         )
     buffer = io.BytesIO()
@@ -124,7 +129,7 @@ def self_test():
     peak = float(np.max(np.abs(audio))) if len(audio) else 0.0
     return {
         "status": "ok",
-        "engine": "ArboTTS Omar v3.1",
+        "engine": f"ArboTTS {tier}",
         "sample_rate": engine.sampling_rate,
         "samples": len(audio),
         "duration_seconds": round(len(audio) / engine.sampling_rate, 2),
