@@ -4,7 +4,7 @@ Voice Studio UI lives at /tools/voiceover/.
 
 ## Current direction
 
-The Voice Studio now targets a hosted ArboTTS backend instead of sending users to Google AI Studio. The static TUNTAS GitHub Pages frontend calls a separate FastAPI service under backend/arbotts-api.
+The Voice Studio targets a hosted ArboTTS backend instead of sending users to Google AI Studio. The static TUNTAS GitHub Pages frontend calls a separate FastAPI service under backend/arbotts-api.
 
 The UI includes:
 - Voice Coach brief builder for unboxing, storytelling/reflection, honest review, ASMR, and affiliate recommendation.
@@ -15,7 +15,7 @@ The UI includes:
 
 ## Engine and licensing policy
 
-- The backend exposes only upstream ArboTTS Nina v3 and Omar v3 tiers. The upstream MODEL_CARD.md lists these model weights as Apache-2.0 and the source code as MIT.
+- The backend exposes only upstream ArboTTS Nina v3 and Omar v3 tiers. The upstream model card lists these model weights as Apache-2.0 and the source code as MIT.
 - Legacy v2 model weights are marked CC BY-NC-SA 4.0 and are not exposed by this wrapper.
 - Voice cloning is disabled. Its model and dependency lineage needs a separate commercial-use review before it can be offered.
 - The wrapper accepts Indonesian and English, but the TUNTAS UI currently selects Indonesian.
@@ -27,21 +27,22 @@ The UI includes:
 - Runtime target: Vercel Python / FastAPI, separate project root directory backend/arbotts-api.
 - API endpoint: POST /v1/audio/speech
 - Health endpoint: GET /health
-- Authentication: Bearer token from the Vercel environment variable ARBO_API_KEY. Never commit this key or put it in the public frontend bundle.
+- No API key is exposed in the static frontend. CORS allows the configured TUNTAS origin by default.
 - Model weights are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download model weights again.
 - The API wrapper limits each input to 1,800 characters, speed to 0.75–1.25x, and exposes only Nina/Omar v3.
+- The server applies a best-effort per-IP, per-instance daily guard. It is not a hard global quota: Vercel serverless instances do not share in-memory counters, and cold starts reset them. CORS is a browser policy, not authentication; the endpoint can be called outside a browser.
 
 ## Quota and cost boundaries
 
 - The UI's 10-audio daily counter is stored in the user's browser. It is a per-device convenience limit, not a secure global quota; clearing browser storage or using another device can reset it.
-- Vercel Hobby provides monthly platform allowances, not a dedicated daily TTS quota. A persistent usage database or rate-limit service is required before claiming a hard shared daily limit.
+- Vercel Hobby provides monthly platform allowances, not a dedicated daily TTS quota. A persistent shared usage database or rate-limit service is required before claiming a hard shared daily limit.
 - No paid model API, paid fallback, or automatic upgrade is configured. If the free Vercel allowance is exhausted, generation may pause until the platform allowance resets.
 - Do not describe the backend as live until its Vercel deployment passes a health check and a real synthesis request.
 
 ## Security and privacy
 
-- Keep the API key private. The user enters it into the Voice Studio; it is saved in that browser's localStorage and is not committed to GitHub.
-- Only the configured TUNTAS origin is allowed by default through CORS.
+- The API is intentionally keyless to keep the GitHub Pages user flow one-click. It has no strong authentication; do not publish this endpoint as an unrestricted public service beyond the intended low-volume personal use.
+- Only the configured TUNTAS origin is allowed by default through CORS, but CORS does not prevent direct API clients.
 - Do not send personal, confidential, or sensitive text to the service.
 - Voice cloning is not enabled, and users must never clone or impersonate another person without explicit permission.
 
