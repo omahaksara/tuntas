@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-const ARBO_API_URL = "https://tuntas-arbotts-api.vercel.app";
+const ARBO_API_URL = "https://tuntas-arbotts-api-git-fe-c6c38c-ridwangaming195-2264s-projects.vercel.app";
 const DAILY_DEVICE_LIMIT = 10;
 const modes = [
   { value: "unboxing", label: "Unboxing buku", direction: "penasaran, spontan, sedikit antusias; biarkan suara kertas dan paket tetap dominan" },
