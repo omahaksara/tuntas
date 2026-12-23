@@ -24,21 +24,20 @@ The UI includes:
 ## Backend architecture
 
 - Backend source: backend/arbotts-api/
-- Runtime target: Vercel Python / FastAPI, separate project root directory backend/arbotts-api.
+- Runtime: Vercel Python / FastAPI, separate project root directory backend/arbotts-api.
 - API endpoint: POST /v1/audio/speech
 - Health endpoint: GET /health
-- Preview API alias: https://tuntas-arbotts-api-git-fe-c6c38c-ridwangaming195-2264s-projects.vercel.app
-- Model weights are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download model weights again.
+- Production API: https://tuntas-arbotts-api.vercel.app
+- Function region: Singapore (sin1).
+- Model weights are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download weights again.
 - The API wrapper limits each input to 1,800 characters, speed to 0.75–1.25x, and exposes only Nina/Omar v3.
 - The server applies a best-effort per-IP, per-instance daily guard. It is not a hard global quota: Vercel serverless instances do not share in-memory counters, and cold starts reset them. CORS is a browser policy, not authentication; the endpoint can be called outside a browser.
-- The static UI points to the Vercel preview alias for the feature branch. Before merge/production, update it to the production project domain and verify the production alias.
 
 ## Quota and cost boundaries
 
 - The UI's 10-audio daily counter is stored in the user's browser. It is a per-device convenience limit, not a secure global quota; clearing browser storage or using another device can reset it.
 - Vercel Hobby provides monthly platform allowances, not a dedicated daily TTS quota. A persistent shared usage database or rate-limit service is required before claiming a hard shared daily limit.
 - No paid model API, paid fallback, or automatic upgrade is configured. If the free Vercel allowance is exhausted, generation may pause until the platform allowance resets.
-- Do not describe the backend as live until its Vercel deployment passes a health check and a real synthesis request.
 
 ## Security and privacy
 
@@ -49,8 +48,9 @@ The UI includes:
 
 ## Validation status
 
-- Vercel Preview deployment built successfully in the Singapore region.
-- GET /health returned HTTP 200.
-- Live model inference succeeded for Omar v3.1 and Nina v3.0. Both returned 22,050 Hz audio and non-empty WAV output; measured synthesis latency was approximately 1.4 seconds for the short test phrase on the warm instance.
-- The temporary self-test route was removed after testing.
-- The public POST endpoint and the GitHub Pages browser playback/download flow still need an end-to-end browser test before merging to main or calling the full product release complete.
+- Production Vercel deployment built successfully in Singapore.
+- Production GET /health returned HTTP 200.
+- Live inference succeeded for Omar v3.1 and Nina v3.0. Both returned non-empty 22,050 Hz WAV output; measured synthesis latency was approximately 1.4 seconds for the short test phrase on the warm instance.
+- The temporary self-test route was removed after the two model checks.
+- GitHub Actions CI build passed on the current feature branch.
+- The actual static GitHub Pages browser playback/download flow still needs an end-to-end browser test after the PR is merged.
