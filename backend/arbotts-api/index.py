@@ -1,24 +1,25 @@
-"""Minimal authenticated ArboTTS API for Vercel Python Functions.
+"""ArboTTS API for the Omah Aksara Voice Studio.
 
-Only the commercial-clean Nina v3 and Omar v3 model tiers are exposed.
-Voice cloning and legacy non-commercial weights are intentionally disabled.
+The API exposes only the upstream Nina v3 and Omar v3 model tiers.
+Voice cloning and legacy non-commercial tiers are intentionally disabled.
 """
 from __future__ import annotations
 
 import io
 import os
 import threading
+from datetime import datetime, timezone
 from functools import lru_cache
 
 os.environ.setdefault("ARBOTTS_CACHE_DIR", "/tmp/arbotts-cache")
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 import soundfile as sf
 
-app = FastAPI(title="Omah Aksara ArboTTS API", version="0.1.0")
+app = FastAPI(title="Omah Aksara ArboTTS API", version="0.2.0")
 
 origins = [
     item.strip()
@@ -30,7 +31,7 @@ app.add_middleware(
     allow_origins=origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Content-Type"],
 )
 
 class SpeechRequest(BaseModel):
@@ -45,13 +46,25 @@ def get_engine(tier: str):
     return ArboTTS(tier=tier)
 
 _engine_lock = threading.Lock()
+_usage_lock = threading.Lock()
+_usage: dict[tuple[str, str], int] = {}
+INSTANCE_DAILY_LIMIT = 10
 
-def authorize(authorization: str | None) -> None:
-    expected = os.getenv("ARBO_API_KEY", "")
-    if not expected:
-        raise HTTPException(status_code=503, detail="API belum dikonfigurasi.")
-    if not authorization or authorization != f"Bearer {expected}":
-        raise HTTPException(status_code=401, detail="Kunci akses tidak valid.")
+def enforce_instance_limit(request: Request) -> None:
+    # Vercel supplies x-forwarded-for. This is a best-effort per-instance
+    # safeguard; serverless instances are ephemeral and do not share memory.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    client_ip = forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    key = (day, client_ip)
+    with _usage_lock:
+        used = _usage.get(key, 0)
+        if used >= INSTANCE_DAILY_LIMIT:
+            raise HTTPException(status_code=429, detail="Batas sementara 10 audio per hari pada instance ini tercapai.")
+        _usage[key] = used + 1
+        # Keep memory bounded by dropping older dates.
+        for old_key in [item for item in _usage if item[0] != day]:
+            _usage.pop(old_key, None)
 
 @app.get("/")
 @app.get("/health")
@@ -59,22 +72,20 @@ def health():
     return {"status": "ok", "service": "omah-aksara-arbotts", "engine": "ArboTTS v3.1"}
 
 @app.post("/v1/audio/speech")
-def create_speech(
-    req: SpeechRequest,
-    authorization: str | None = Header(default=None),
-):
-    authorize(authorization)
+def create_speech(req: SpeechRequest, request: Request):
     text = req.input.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Naskah masih kosong.")
-    tier = "nina" if req.voice == "nina" else "omar"
+    enforce_instance_limit(request)
+    tier = "nina-v3" if req.voice == "nina" else "omar-v3"
+    speaker = "arba" if req.voice == "nina" else "arbo"
     try:
         with _engine_lock:
             engine = get_engine(tier)
             audio, _latency = engine.synthesize(
                 text=text,
                 lang=req.lang,
-                speaker="arbo",
+                speaker=speaker,
                 speed=req.speed,
             )
         buffer = io.BytesIO()
