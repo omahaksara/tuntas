@@ -31,3 +31,10 @@ Voice Studio UI lives at `/tools/voiceover/`.
 TUNTAS is deployed as a static GitHub Pages app. It cannot run Next.js API routes or host a persistent inference service in this deployment. The current Voice Coach therefore prepares prompts locally and links to external synthesis tools.
 
 Do not copy or redistribute upstream model files until the model, voice, and dependency licenses have been verified separately. The upstream demo remains the source of inference in this release.
+
+## Free built-in browser preview (added in Voice Studio improvement)
+
+- A local preview panel uses the browser Web Speech API (`SpeechSynthesis`) to read the current text with an `id-ID` language hint and controls for speech rate and pitch.
+- It uses voices already installed or exposed by the user's browser/operating system. Availability and naturalness vary by device; some browsers may not provide an Indonesian voice.
+- This preview needs no API key and sends no text to a TUNTAS server. It is not neural voice cloning and does not create downloadable WAV/MP3 files.
+- The ArboTTS embed and manual Google AI Studio links remain intact. TUNTAS still does not claim hosted AI inference or unlimited free cloud generation.
