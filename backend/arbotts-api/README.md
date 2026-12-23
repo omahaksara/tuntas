@@ -26,12 +26,16 @@ Example JSON:
 
 ## Deployment notes
 
-Set the Vercel project root directory to backend/arbotts-api and use the Python runtime. Model files are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download weights again.
+Vercel project: tuntas-arbotts-api. Project root directory: backend/arbotts-api. Function region: sin1 (Singapore). Model files are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download weights again.
 
-The endpoint is keyless for a one-click static GitHub Pages frontend. It applies a best-effort per-IP daily guard in instance memory, but Vercel serverless instances do not share that memory. This is not a secure global daily quota or strong authentication. The TUNTAS frontend also enforces a local per-browser soft cap. Do not publish this as an unrestricted public service.
+The endpoint is keyless for a one-click static GitHub Pages frontend. It applies a best-effort per-IP daily guard in instance memory, but Vercel serverless instances do not share that memory. This is not a secure global daily quota or strong authentication. CORS is a browser policy, not authentication. Do not publish this as an unrestricted public service.
 
 Vercel Hobby includes monthly platform allowances, not a dedicated daily TTS allowance. No paid model API, paid fallback, or automatic upgrade is configured.
 
-## Validation boundary
+## Validation
 
-Do not describe the service as operational until a Vercel deployment passes a health check and a real synthesis request, including model download, audio generation, and playback/download tests.
+- Preview deployment built successfully in Singapore.
+- GET /health returned HTTP 200.
+- Live synthesis succeeded for both Omar v3.1 and Nina v3.0. Both generated non-empty WAV output at 22,050 Hz; short-phrase warm-instance synthesis latency was about 1.4 seconds.
+- The temporary test route was removed after verification.
+- The public POST endpoint and the static GitHub Pages browser playback/download flow still need end-to-end browser testing before merge to main.
