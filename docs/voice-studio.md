@@ -27,6 +27,7 @@ The UI includes:
 - Runtime target: Vercel Python / FastAPI, separate project root directory backend/arbotts-api.
 - API endpoint: POST /v1/audio/speech
 - Health endpoint: GET /health
+- Preview API alias: https://tuntas-arbotts-api-git-fe-c6c38c-ridwangaming195-2264s-projects.vercel.app
 - Model weights are downloaded lazily into /tmp/arbotts-cache. Serverless instances are ephemeral, so cold starts may download model weights again.
 - The API wrapper limits each input to 1,800 characters, speed to 0.75–1.25x, and exposes only Nina/Omar v3.
 - The server applies a best-effort per-IP, per-instance daily guard. It is not a hard global quota: Vercel serverless instances do not share in-memory counters, and cold starts reset them. CORS is a browser policy, not authentication; the endpoint can be called outside a browser.
@@ -48,4 +49,8 @@ The UI includes:
 
 ## Validation status
 
-Source code has been prepared in the feature branch. A successful Vercel deployment, model download, live WAV generation, and playback/download test are still required before production release.
+- Vercel Preview deployment built successfully in the Singapore region.
+- GET /health returned HTTP 200.
+- Live model inference succeeded for Omar v3.1 and Nina v3.0. Both returned 22,050 Hz audio and non-empty WAV output; measured synthesis latency was approximately 1.4 seconds for the short test phrase on the warm instance.
+- The temporary self-test route was removed after testing.
+- The public POST endpoint and the GitHub Pages browser playback/download flow still need an end-to-end browser test before merging to main or calling the full product release complete.
