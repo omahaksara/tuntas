@@ -7,4 +7,4 @@ espeakng-loader>=0.1
 scipy>=1.10
 librosa>=0.10
 huggingface-hub>=0.20
-git+https://github.com/ARBO-TEAM/arboTTS.git@main
+git+https://github.com/ARBO-TEAM/arboTTS.git@49b73c75a7e5b1156e1dda685181e35fee3043d5
