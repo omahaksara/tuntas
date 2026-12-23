@@ -106,3 +106,29 @@ def create_speech(req: SpeechRequest, request: Request):
         raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Mesin suara gagal memproses naskah: {type(exc).__name__}") from exc
+
+@app.get("/_internal/self-test")
+def self_test():
+    """Temporary deployment verification route; remove after first live inference test."""
+    import numpy as np
+    with _engine_lock:
+        engine = get_engine("omar-v3")
+        audio, latency_ms = engine.synthesize(
+            text="Halo, ini uji suara Omah Aksara. Semoga harimu menyenangkan.",
+            lang="id",
+            speaker="arbo",
+            speed=0.92,
+        )
+    buffer = io.BytesIO()
+    sf.write(buffer, audio, engine.sampling_rate, format="WAV", subtype="PCM_16")
+    peak = float(np.max(np.abs(audio))) if len(audio) else 0.0
+    return {
+        "status": "ok",
+        "engine": "ArboTTS Omar v3.1",
+        "sample_rate": engine.sampling_rate,
+        "samples": len(audio),
+        "duration_seconds": round(len(audio) / engine.sampling_rate, 2),
+        "latency_ms": round(latency_ms, 1),
+        "peak": round(peak, 4),
+        "wav_bytes": buffer.tell(),
+    }
