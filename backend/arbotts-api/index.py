@@ -1,25 +1,29 @@
 """ArboTTS API for the Omah Aksara Voice Studio.
 
-The API exposes only the upstream Nina v3 and Omar v3 model tiers.
-Voice cloning and legacy non-commercial tiers are intentionally disabled.
+Uses a minimal vendored subset of upstream ArboTTS MIT-licensed source.
+Only upstream Nina v3 and Omar v3 model tiers are exposed.
 """
 from __future__ import annotations
 
 import io
 import os
+import sys
 import threading
 from datetime import datetime, timezone
 from functools import lru_cache
+from pathlib import Path
 
 os.environ.setdefault("ARBOTTS_CACHE_DIR", "/tmp/arbotts-cache")
+sys.path.insert(0, str(Path(__file__).resolve().parent / "vendor"))
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 import soundfile as sf
+from arbotts import ArboTTS
 
-app = FastAPI(title="Omah Aksara ArboTTS API", version="0.2.0")
+app = FastAPI(title="Omah Aksara ArboTTS API", version="0.3.0")
 
 origins = [
     item.strip()
@@ -42,7 +46,6 @@ class SpeechRequest(BaseModel):
 
 @lru_cache(maxsize=2)
 def get_engine(tier: str):
-    from arbotts import ArboTTS
     return ArboTTS(tier=tier)
 
 _engine_lock = threading.Lock()
@@ -62,7 +65,6 @@ def enforce_instance_limit(request: Request) -> None:
         if used >= INSTANCE_DAILY_LIMIT:
             raise HTTPException(status_code=429, detail="Batas sementara 10 audio per hari pada instance ini tercapai.")
         _usage[key] = used + 1
-        # Keep memory bounded by dropping older dates.
         for old_key in [item for item in _usage if item[0] != day]:
             _usage.pop(old_key, None)
 
