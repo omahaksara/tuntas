@@ -80,3 +80,39 @@ Repo: https://github.com/resemble-ai/chatterbox
 - Jalur gratis diverifikasi secara nyata.
 - Omar/Nina cloud yang sudah ada tidak rusak.
 - Tidak ada deploy produksi sebelum seluruh tes dan audit selesai.
+
+## Uji awal pada PC Windows Omah Aksara
+
+Target perangkat yang perlu diuji: Intel Core i5-3470 (4 core), RAM 8 GB, GT 1030 2 GB. GPU bukan syarat menurut proyek upstream; yang menentukan adalah CPU dan RAM. Hasil pada perangkat ini belum boleh diasumsikan sama dengan benchmark 4 vCPU/8 GB milik upstream.
+
+### Paket desktop resmi
+
+- Halaman proyek: https://laras.meowlabs.id/
+- Rilis Windows x86_64 v0.1.0: https://github.com/Urdemonlord/laras-tts/releases/download/desktop-v0.1.0/laras-desktop-windows-x86_64.zip
+- Ukuran yang dicantumkan upstream: ZIP 157 MB, sekitar 207 MB setelah diekstrak.
+- Paket mengklaim sudah membawa aplikasi dan model; setelah diunduh, aplikasi dapat berjalan offline.
+- Catatan keamanan: executable belum ditandatangani. Jangan mematikan antivirus atau menjalankannya sebagai Administrator hanya untuk melewati SmartScreen. Periksa sumber rilis, hash/checksum jika tersedia, dan lakukan pemindaian sebelum membuka. Jika Windows memblokir dan penerbit tidak dapat diverifikasi, hentikan pengujian.
+
+### Prosedur uji terkontrol
+
+1. Unduh hanya dari tautan rilis resmi di atas, lalu simpan di folder uji terpisah (jangan menimpa Voice Studio atau folder proyek).
+2. Ekstrak seluruh isi ZIP ke satu folder; jangan memisahkan DLL dari executable.
+3. Jalankan sebagai pengguna biasa. Catat apakah SmartScreen/antivirus memberi peringatan; jangan menonaktifkan proteksi.
+4. Uji teks pendek: "Halo, apa kabar? Saya sedang mencoba suara Bahasa Indonesia."
+5. Uji teks kreator: "Teman-teman, hari ini ada cerita menarik. Harga awal Rp 125.000, sekarang diskon 15 persen."
+6. Rekam sampel suara sendiri 10–15 detik, ruangan tenang, tanpa musik, lalu pilih sebagai referensi. Jangan memakai suara orang lain tanpa izin eksplisit.
+7. Bandingkan output dengan sampel: identitas suara, pelafalan imbuhan, huruf R, gugus konsonan, angka/rupiah, jeda, dan suara akhir.
+8. Uji ulang setelah internet dimatikan untuk memastikan inferensi benar-benar lokal.
+9. Catat RAM puncak, CPU, waktu menghasilkan WAV, ukuran file, crash, dan apakah suara bisa diputar di Android setelah dipindahkan.
+10. Hapus sampel dan profil uji setelah selesai; pastikan tidak ada unggahan jaringan saat pemrosesan.
+
+### Kriteria lulus sebelum integrasi
+
+- Aplikasi stabil di PC target tanpa menutup aplikasi penting atau membuat Windows kehabisan RAM.
+- Output Bahasa Indonesia dapat dipahami dan tidak merusak angka, rupiah, atau kalimat panjang.
+- Sampel referensi benar-benar mengubah karakter suara hasil.
+- Proses kloning dan sintesis berjalan offline; tidak ada permintaan jaringan setelah paket terpasang.
+- Profil suara dan rekaman bisa dihapus.
+- Catatan lisensi model, atribusi CC-BY-4.0, dan status executable sudah jelas.
+
+**Keputusan:** Laras desktop adalah jalur prototipe lokal pertama yang paling masuk akal untuk diuji pada PC target. Ini belum berarti sudah lolos uji, belum terhubung ke TUNTAS, dan belum menggantikan Omar/Nina. Integrasi baru dimulai setelah hasil pengujian nyata dicatat.
