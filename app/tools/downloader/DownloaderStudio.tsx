@@ -11,8 +11,6 @@ type CobaltResponse = {
   error?: { code?: string; context?: { service?: string } };
 };
 
-const platforms = ["YouTube", "TikTok", "Instagram", "Facebook", "X", "Pinterest", "Reddit"];
-
 export default function DownloaderStudio() {
   const [source, setSource] = useState("");
   const [format, setFormat] = useState<"mp4" | "mp3" | "photo">("mp4");
@@ -21,6 +19,35 @@ export default function DownloaderStudio() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [items, setItems] = useState<DownloadItem[]>([]);
+  const [jpgStatus, setJpgStatus] = useState("");
+
+  async function convertToJpg(file: File) {
+    setJpgStatus("Mengonversi gambar…");
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Browser tidak mendukung konversi gambar.");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(value => value ? resolve(value) : reject(new Error("Gagal membuat JPG.")), "image/jpeg", 0.92);
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${file.name.replace(/\\.[^.]+$/, "") || "gambar"}.jpg`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setJpgStatus("Selesai. File JPG sudah disiapkan untuk disimpan.");
+    } catch (e) {
+      setJpgStatus(e instanceof Error ? e.message : "Konversi JPG gagal.");
+    }
+  }
 
   async function startDownload() {
     setError("");
@@ -114,6 +141,16 @@ export default function DownloaderStudio() {
             <a href={item.url} target="_blank" rel="noreferrer" className="rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-white">Unduh file ↓</a>
           </div>)}
         </div>}
+      </section>
+
+      <section className="surface mt-4 rounded-3xl p-5 sm:p-8">
+        <h2 className="text-lg font-extrabold">Konversi gambar ke JPG</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Pilih gambar yang sudah disimpan dari perangkat. Konversi berjalan lokal di browser, tanpa mengunggah file.</p>
+        <label className="mt-4 inline-flex cursor-pointer rounded-full border border-ink/15 bg-white px-5 py-3 text-sm font-extrabold hover:border-brand">
+          Pilih gambar untuk dijadikan JPG
+          <input type="file" accept="image/*" className="sr-only" onChange={e => { const file = e.target.files?.[0]; if (file) void convertToJpg(file); e.currentTarget.value = ""; }} />
+        </label>
+        {jpgStatus && <p role="status" className="mt-3 text-xs text-muted">{jpgStatus}</p>}
       </section>
 
       <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-950">
