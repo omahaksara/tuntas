@@ -76,7 +76,15 @@ export default function DownloaderStudio() {
           alwaysProxy: true
         })
       });
-      const data = await response.json() as CobaltResponse & { message?: string };
+      const raw = await response.text();
+      let data: CobaltResponse & { message?: string };
+      try {
+        data = JSON.parse(raw) as CobaltResponse & { message?: string };
+      } catch {
+        throw new Error(response.status === 502 || response.status === 503
+          ? "Server Cobalt sedang bangun atau belum aktif. Tunggu sebentar, lalu coba lagi."
+          : "Server downloader belum memberikan respons yang benar.");
+      }
       if (!response.ok) throw new Error(data.message || data.error?.code || "Layanan downloader belum siap.");
       if (data.status === "error") throw new Error(data.error?.code || "Tautan tidak dapat diproses.");
       if (data.status === "picker" && Array.isArray(data.picker)) {
