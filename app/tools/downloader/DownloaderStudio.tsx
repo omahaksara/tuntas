@@ -167,10 +167,11 @@ export default function DownloaderStudio() {
         <strong>Penggunaan yang bertanggung jawab:</strong> unduh hanya konten milik sendiri, domain publik, atau konten yang pemiliknya mengizinkan. Tidak semua tautan selalu tersedia; dukungan platform dapat berubah. Opsi tanpa watermark hanya berlaku jika mesin sumber menyediakan versi tersebut. Jangan gunakan untuk menghapus watermark atau mengakali akses privat.
       </section>
       <section className="surface mt-6 rounded-3xl p-5 sm:p-8">
-        <h2 className="text-lg font-extrabold">Status mesin downloader</h2>
-        <p className="mt-3 text-sm leading-6 text-muted">TUNTAS menggunakan backend Cobalt yang dikelola terpisah. Jika server gratis sedang tidur, permintaan pertama mungkin perlu menunggu sampai server aktif kembali.</p>
-        <a className="mt-4 inline-flex font-bold text-brand underline" href="https://github.com/imputnet/cobalt" target="_blank" rel="noreferrer">Tentang Cobalt dan dukungan platform ↗</a>
-        <p className="mt-3 text-xs leading-5 text-muted">Server gratis tidak dijamin aktif 24 jam. Gunakan hanya untuk konten milik sendiri atau yang memang diizinkan untuk diunduh.</p>
+        <h2 className="text-lg font-extrabold">Aktifkan server gratis satu kali</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">Saya sudah siapkan konfigurasi server Cobalt di repositori TUNTAS. Untuk membuat server di akun hosting, cukup masuk ke Render lalu setujui pembuatan layanan gratis. Setelah itu, halaman ini tidak perlu diatur lagi.</p>
+        <a className="mt-4 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white" href="https://render.com/deploy?repo=https://github.com/omahaksara/tuntas" target="_blank" rel="noreferrer">Buat server gratis otomatis →</a>
+        <p className="mt-3 text-xs leading-5 text-muted">Render Free dapat tidur setelah 15 menit tanpa aktivitas dan perlu sekitar satu menit untuk bangun. Tidak dijamin aktif 24 jam. Unduh hanya konten yang kamu miliki atau diizinkan.</p>
+        <a className="mt-3 inline-flex font-bold text-brand underline" href="https://github.com/imputnet/cobalt" target="_blank" rel="noreferrer">Tentang Cobalt dan dukungan platform ↗</a>
       </section>
       <p className="mt-4 text-xs leading-6 text-muted">Untuk menjaga keamanan, TUNTAS tidak menyimpan tautan atau file unduhan. File diproses oleh layanan downloader yang dikonfigurasi pemilik TUNTAS.</p>
     </main>
