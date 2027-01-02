@@ -167,13 +167,15 @@ export default function DownloaderStudio() {
       </section>
       <section className="surface mt-6 rounded-3xl p-5 sm:p-8">
         <h2 className="text-lg font-extrabold">Aktifkan mesin downloader</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
-          <li>Deploy API Cobalt resmi pada server yang mendukung Docker/Node.js.</li>
-          <li>Atur <code>API_URL</code> dan izinkan origin TUNTAS pada konfigurasi CORS instance.</li>
-          <li>Masukkan URL HTTPS API tersebut pada kolom di atas.</li>
+        <p className="mt-3 text-sm leading-6 text-muted">Agar unduhan tautan aktif, mesin Cobalt perlu dijalankan satu kali di akun hosting gratis milikmu. Gunakan tombol berikut untuk membuka pengaturan otomatis dari repositori TUNTAS.</p>
+        <a className="mt-4 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white" href="https://render.com/deploy?repo=https://github.com/omahaksara/tuntas" target="_blank" rel="noreferrer">Aktifkan mesin gratis di Render →</a>
+        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
+          <li>Masuk ke Render dan pilih deploy Blueprint dari repositori TUNTAS.</li>
+          <li>Tunggu layanan <code>tuntas-cobalt-api</code> selesai dibuat.</li>
+          <li>Jika alamat layanan berbeda dari alamat bawaan di kolom API, salin alamat HTTPS layanan Render ke kolom tersebut.</li>
         </ol>
         <a className="mt-4 inline-flex font-bold text-brand underline" href="https://github.com/imputnet/cobalt" target="_blank" rel="noreferrer">Panduan resmi Cobalt ↗</a>
-        <p className="mt-3 text-xs leading-5 text-muted">Hosting API yang selalu aktif tidak bisa dijamin gratis. TUNTAS sendiri tetap bisa dibuka gratis; biaya dan batas pemrosesan mengikuti penyedia server yang dipilih.</p>
+        <p className="mt-3 text-xs leading-5 text-muted">TUNTAS dan kode backend tidak berbayar. Hosting gratis dapat tidur saat tidak dipakai dan perlu waktu untuk aktif kembali; tidak ada jaminan server selalu menyala 24 jam.</p>
       </section>
       <p className="mt-4 text-xs leading-6 text-muted">Untuk menjaga keamanan, TUNTAS tidak menyimpan tautan atau file unduhan. File diproses oleh layanan downloader yang dikonfigurasi pemilik TUNTAS.</p>
     </main>
