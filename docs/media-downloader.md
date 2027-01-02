@@ -2,26 +2,23 @@
 
 The UI is served at `/tuntas/tools/downloader/` because this project uses Next.js `basePath: /tuntas`.
 
-## Deploy the free Cobalt API
+## Cobalt backend
 
-A Render Blueprint is included at `render.yaml`. It deploys the official Cobalt API container as a free web service in Singapore, with CORS restricted to the TUNTAS production domain.
+TUNTAS is configured to call its own Cobalt API at:
 
-1. Create/sign in to a free Render account.
-2. In Render, choose **New → Blueprint** and connect `omahaksara/tuntas`.
-3. Select the `main` branch (or the branch containing this file) and review the Blueprint.
-4. Confirm creation of the `tuntas-cobalt-api` web service on the Free plan.
-5. After deployment, open the service URL. It should be `https://tuntas-cobalt-api.onrender.com` unless Render reports a name conflict.
-6. Copy the actual HTTPS service URL into the **Alamat mesin downloader** field on the TUNTAS page.
+`https://tuntas-cobalt-api.onrender.com/`
 
-The official Cobalt container is `ghcr.io/imputnet/cobalt:11`. Its API requires `API_URL`; the Blueprint sets the Render port and restricts CORS to `https://tuntas-nu.vercel.app`.
+The repository contains a Render Blueprint and a thin Dockerfile wrapper for the official Cobalt container. The Blueprint deploys a free web service in Singapore and restricts browser CORS to `https://omahaksara.github.io`.
 
-## Important free-plan limitation
+To provision the service, the repository owner must authorize Render once using the Render Blueprint flow. A GitHub commit cannot create a Render account resource without the owner's Render authorization. After the service is created, the TUNTAS UI needs no manual API URL configuration.
 
-Render Free web services sleep after 15 minutes without incoming traffic and usually need about one minute to wake up. They can restart at any time and share a 750-hour monthly allowance per workspace. Therefore this is a free test/hobby deployment, **not guaranteed always-on production hosting**. The first download after sleep may be delayed. See https://render.com/docs/free.
+Official Cobalt documentation recommends self-hosting the API; it does not provide a public pre-hosted API for third-party projects. See https://github.com/imputnet/cobalt/blob/main/api/README.md and https://github.com/imputnet/cobalt/blob/main/docs/run-an-instance.md.
 
-If the service name is unavailable, update both `API_URL` in Render's environment variables and the URL entered in TUNTAS to match the actual service domain.
+## Free-plan limitations
 
-## Features
+Render Free services spin down after 15 minutes without inbound traffic and may take about one minute to wake up. Render may restart them, and monthly instance-hours and bandwidth are limited. This is suitable for testing and hobby use, not guaranteed always-on production. See https://render.com/docs/free.
+
+## Features and limitations
 
 - MP3 audio extraction where supported by the source service.
 - MP4 video output, H.264 preferred for mobile compatibility.
