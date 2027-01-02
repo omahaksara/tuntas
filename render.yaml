@@ -14,7 +14,7 @@ services:
       - key: CORS_WILDCARD
         value: "0"
       - key: CORS_URL
-        value: https://tuntas-nu.vercel.app
+        value: https://omahaksara.github.io
       - key: RATELIMIT_MAX
         value: "15"
       - key: TUNNEL_RATELIMIT_MAX
