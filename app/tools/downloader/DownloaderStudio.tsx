@@ -41,7 +41,7 @@ export default function DownloaderStudio() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${file.name.replace(/\\.[^.]+$/, "") || "gambar"}.jpg`;
+      link.download = `${imageBaseName || "gambar"}.jpg`;
       link.click();
       URL.revokeObjectURL(url);
       setJpgStatus("Selesai. File JPG sudah disiapkan untuk disimpan.");
@@ -64,7 +64,7 @@ export default function DownloaderStudio() {
       if (!apiUrl.trim()) throw new Error("Masukkan alamat API Cobalt milik sendiri terlebih dahulu. Lihat petunjuk pemasangan di bawah.");
       const endpoint = new URL(apiUrl.trim());
       if (endpoint.protocol !== "https:") throw new Error("Alamat API harus menggunakan HTTPS.");
-      const response = await fetch(endpoint.toString().replace(/\\/$/, ""), {
+      const response = await fetch(endpointUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
