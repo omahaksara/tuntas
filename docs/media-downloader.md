@@ -8,7 +8,7 @@ TUNTAS is configured to call its own Cobalt API at:
 
 `https://tuntas-cobalt-api.onrender.com/`
 
-The repository contains a Render Blueprint and a thin Dockerfile wrapper for the official Cobalt container. The Blueprint deploys a free web service in Singapore and restricts browser CORS to `https://omahaksara.github.io`.
+The repository contains a Render Blueprint that pulls the official prebuilt Cobalt container. The Blueprint deploys a free web service in Singapore and restricts browser CORS to `https://omahaksara.github.io`.
 
 To provision the service, the repository owner must authorize Render once using the Render Blueprint flow. A GitHub commit cannot create a Render account resource without the owner's Render authorization. After the service is created, the TUNTAS UI needs no manual API URL configuration.
 
