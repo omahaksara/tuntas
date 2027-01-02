@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: tuntas-cobalt-api
+    runtime: image
+    image:
+      url: ghcr.io/imputnet/cobalt:11
+    plan: free
+    region: singapore
+    envVars:
+      - key: API_URL
+        value: https://tuntas-cobalt-api.onrender.com/
+      - key: API_PORT
+        value: "10000"
+      - key: CORS_WILDCARD
+        value: "0"
+      - key: CORS_URL
+        value: https://omahaksara.github.io
+      - key: RATELIMIT_MAX
+        value: "15"
+      - key: TUNNEL_RATELIMIT_MAX
+        value: "20"
