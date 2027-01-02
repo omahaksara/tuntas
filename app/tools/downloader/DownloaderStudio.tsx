@@ -13,7 +13,6 @@ type CobaltResponse = {
 
 export default function DownloaderStudio() {
   const [source, setSource] = useState("");
-  const [apiUrl, setApiUrl] = useState("https://tuntas-cobalt-api.onrender.com");
   const [format, setFormat] = useState<"mp4" | "mp3" | "photo">("mp4");
   const [quality, setQuality] = useState("720");
   const [busy, setBusy] = useState(false);
@@ -62,11 +61,7 @@ export default function DownloaderStudio() {
     setBusy(true);
     setStatus("Memeriksa tautan dan menyiapkan media…");
     try {
-      if (!apiUrl.trim()) throw new Error("Masukkan alamat API Cobalt milik sendiri terlebih dahulu. Lihat petunjuk pemasangan di bawah.");
-      const endpoint = new URL(apiUrl.trim());
-      if (endpoint.protocol !== "https:") throw new Error("Alamat API harus menggunakan HTTPS.");
-      const endpointUrl = endpoint.toString().endsWith("/") ? endpoint.toString().slice(0, -1) : endpoint.toString();
-      const response = await fetch(endpointUrl, {
+      const response = await fetch("https://tuntas-cobalt-api.onrender.com/", {
         method: "POST",
         headers: { "Accept": "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -115,10 +110,8 @@ export default function DownloaderStudio() {
       </header>
 
       <section className="surface mt-8 rounded-3xl p-5 sm:p-8">
-        <label className="block text-sm font-extrabold" htmlFor="cobalt-api">Alamat mesin downloader (Cobalt API)</label>
-        <input id="cobalt-api" type="url" inputMode="url" placeholder="https://api-domain-milikmu.example" value={apiUrl} onChange={e => setApiUrl(e.target.value)} className="mt-3 w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none focus:border-brand" />
-        <p className="mt-2 text-xs leading-5 text-muted">Gunakan alamat instance Cobalt yang kamu host sendiri. Browser perlu diizinkan oleh CORS instance tersebut.</p>
-        <label className="mt-6 block text-sm font-extrabold" htmlFor="media-url">Tautan video atau postingan</label>
+        <div className="mb-5 rounded-2xl border border-ink/10 bg-white/70 px-4 py-3 text-xs leading-5 text-muted">Mesin Cobalt terhubung otomatis. Tidak perlu mengisi alamat server.</div>
+        <label className="block text-sm font-extrabold" htmlFor="media-url">Tautan video atau postingan</label>
         <input id="media-url" type="url" inputMode="url" autoComplete="url" placeholder="https://www.youtube.com/watch?v=…" value={source} onChange={e => setSource(e.target.value)} className="mt-3 w-full rounded-2xl border border-ink/15 bg-white px-4 py-4 text-sm text-ink outline-none focus:border-brand" />
         <p className="mt-2 text-xs leading-5 text-muted">YouTube · TikTok · Instagram · Facebook · X · Pinterest · Reddit, dan layanan lain yang didukung mesin.</p>
 
@@ -166,16 +159,10 @@ export default function DownloaderStudio() {
         <strong>Penggunaan yang bertanggung jawab:</strong> unduh hanya konten milik sendiri, domain publik, atau konten yang pemiliknya mengizinkan. Tidak semua tautan selalu tersedia; dukungan platform dapat berubah. Opsi tanpa watermark hanya berlaku jika mesin sumber menyediakan versi tersebut. Jangan gunakan untuk menghapus watermark atau mengakali akses privat.
       </section>
       <section className="surface mt-6 rounded-3xl p-5 sm:p-8">
-        <h2 className="text-lg font-extrabold">Aktifkan mesin downloader</h2>
-        <p className="mt-3 text-sm leading-6 text-muted">Agar unduhan tautan aktif, mesin Cobalt perlu dijalankan satu kali di akun hosting gratis milikmu. Gunakan tombol berikut untuk membuka pengaturan otomatis dari repositori TUNTAS.</p>
-        <a className="mt-4 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-extrabold text-white" href="https://render.com/deploy?repo=https://github.com/omahaksara/tuntas" target="_blank" rel="noreferrer">Aktifkan mesin gratis di Render →</a>
-        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
-          <li>Masuk ke Render dan pilih deploy Blueprint dari repositori TUNTAS.</li>
-          <li>Tunggu layanan <code>tuntas-cobalt-api</code> selesai dibuat.</li>
-          <li>Jika alamat layanan berbeda dari alamat bawaan di kolom API, salin alamat HTTPS layanan Render ke kolom tersebut.</li>
-        </ol>
-        <a className="mt-4 inline-flex font-bold text-brand underline" href="https://github.com/imputnet/cobalt" target="_blank" rel="noreferrer">Panduan resmi Cobalt ↗</a>
-        <p className="mt-3 text-xs leading-5 text-muted">TUNTAS dan kode backend tidak berbayar. Hosting gratis dapat tidur saat tidak dipakai dan perlu waktu untuk aktif kembali; tidak ada jaminan server selalu menyala 24 jam.</p>
+        <h2 className="text-lg font-extrabold">Status mesin downloader</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">TUNTAS menggunakan backend Cobalt yang dikelola terpisah. Jika server gratis sedang tidur, permintaan pertama mungkin perlu menunggu sampai server aktif kembali.</p>
+        <a className="mt-4 inline-flex font-bold text-brand underline" href="https://github.com/imputnet/cobalt" target="_blank" rel="noreferrer">Tentang Cobalt dan dukungan platform ↗</a>
+        <p className="mt-3 text-xs leading-5 text-muted">Server gratis tidak dijamin aktif 24 jam. Gunakan hanya untuk konten milik sendiri atau yang memang diizinkan untuk diunduh.</p>
       </section>
       <p className="mt-4 text-xs leading-6 text-muted">Untuk menjaga keamanan, TUNTAS tidak menyimpan tautan atau file unduhan. File diproses oleh layanan downloader yang dikonfigurasi pemilik TUNTAS.</p>
     </main>
