@@ -1,11 +1,11 @@
 services:
   - type: web
     name: tuntas-cobalt-api
-    runtime: image
-    image:
-      url: ghcr.io/imputnet/cobalt:11
+    runtime: docker
     plan: free
     region: singapore
+    dockerfilePath: ./Dockerfile.cobalt
+    dockerContext: .
     envVars:
       - key: API_URL
         value: https://tuntas-cobalt-api.onrender.com/
