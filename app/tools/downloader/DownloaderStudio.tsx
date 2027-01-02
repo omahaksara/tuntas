@@ -13,7 +13,7 @@ type CobaltResponse = {
 
 export default function DownloaderStudio() {
   const [source, setSource] = useState("");
-  const [apiUrl, setApiUrl] = useState("");
+  const [apiUrl, setApiUrl] = useState("https://tuntas-cobalt-api.onrender.com");
   const [format, setFormat] = useState<"mp4" | "mp3" | "photo">("mp4");
   const [quality, setQuality] = useState("720");
   const [busy, setBusy] = useState(false);
