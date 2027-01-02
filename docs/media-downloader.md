@@ -1,29 +1,24 @@
 # TUNTAS Media Downloader
 
-The UI is served at `/tuntas/tools/downloader/`. It uses a self-hosted Cobalt API so TUNTAS does not depend on a fragile public downloader endpoint.
+The UI is served at `/tuntas/tools/downloader/` because this project uses Next.js `basePath: /tuntas`.
 
-## Required deployment setting
+## Connect a Cobalt API
 
-Set the Vercel project environment variable:
+This repository is a static export hosted on Vercel. It cannot run a Next.js API route or host the Cobalt processing engine itself.
 
-- `COBALT_API_URL`: HTTPS base URL of your own Cobalt API instance (the API root, not a download link).
+The downloader page accepts the HTTPS base URL of a Cobalt API instance. The browser sends requests directly to that API. Configure the Cobalt instance with CORS to allow the exact TUNTAS site origin.
 
-Redeploy after adding the variable. The value is server-only and is never exposed to browser JavaScript.
-
-## Backend
-
-The official Cobalt project currently recommends running your own API instance; it does not provide a generally available hosted public API. Follow the official deployment guide and service compatibility list:
-
+Official project and setup guide:
 - https://github.com/imputnet/cobalt
-- https://github.com/imputnet/cobalt/blob/main/docs/README.md
+- https://github.com/imputnet/cobalt/blob/main/docs/run-an-instance.md
 
-Do not point production traffic at random public instances. Use a service you control, apply rate limits, and monitor resource usage. A free host may sleep, impose bandwidth limits, or change its terms; no always-on free hosting guarantee is implied.
+Cobalt API requires a real server/runtime (Docker or Node.js). Vercel static hosting and Cloudflare Pages do not run this processing engine. Do not use random public API instances. A permanently available free container host is not guaranteed; check provider limits before deploying.
 
-## Supported behavior
+## Features
 
 - MP3 audio extraction where supported by the source service.
-- MP4 video output, with H.264 preferred for mobile compatibility.
-- Photo/video pickers when the source post contains multiple assets.
-- No-watermark output only when the upstream service makes that version available.
+- MP4 video output, H.264 preferred for mobile compatibility.
+- Multi-media picker when the source returns multiple assets.
+- Local image-to-JPG conversion runs in the browser without uploading the image.
 
-Use only content you own, public-domain content, or content you are authorized to download. The service cannot bypass private access controls or guarantee every URL.
+No-watermark output is only available when the source service supplies it. Use only content you own, public-domain content, or content you are authorized to download. This tool does not bypass private access controls.
