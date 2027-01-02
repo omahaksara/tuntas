@@ -1,2 +1,0 @@
-# Official Cobalt API image; Render builds this thin wrapper and runs its original entrypoint.
-FROM ghcr.io/imputnet/cobalt:11
