@@ -41,6 +41,7 @@ export default function DownloaderStudio() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
+      const imageBaseName = file.name.includes(".") ? file.name.slice(0, file.name.lastIndexOf(".")) : file.name;
       link.download = `${imageBaseName || "gambar"}.jpg`;
       link.click();
       URL.revokeObjectURL(url);
@@ -64,9 +65,10 @@ export default function DownloaderStudio() {
       if (!apiUrl.trim()) throw new Error("Masukkan alamat API Cobalt milik sendiri terlebih dahulu. Lihat petunjuk pemasangan di bawah.");
       const endpoint = new URL(apiUrl.trim());
       if (endpoint.protocol !== "https:") throw new Error("Alamat API harus menggunakan HTTPS.");
+      const endpointUrl = endpoint.toString().endsWith("/") ? endpoint.toString().slice(0, -1) : endpoint.toString();
       const response = await fetch(endpointUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
           url: source.trim(),
           downloadMode: format === "mp3" ? "audio" : "auto",
