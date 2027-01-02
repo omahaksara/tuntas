@@ -13,6 +13,7 @@ type CobaltResponse = {
 
 export default function DownloaderStudio() {
   const [source, setSource] = useState("");
+  const [apiUrl, setApiUrl] = useState("");
   const [format, setFormat] = useState<"mp4" | "mp3" | "photo">("mp4");
   const [quality, setQuality] = useState("720");
   const [busy, setBusy] = useState(false);
@@ -60,7 +61,10 @@ export default function DownloaderStudio() {
     setBusy(true);
     setStatus("Memeriksa tautan dan menyiapkan media…");
     try {
-      const response = await fetch("/api/downloader", {
+      if (!apiUrl.trim()) throw new Error("Masukkan alamat API Cobalt milik sendiri terlebih dahulu. Lihat petunjuk pemasangan di bawah.");
+      const endpoint = new URL(apiUrl.trim());
+      if (endpoint.protocol !== "https:") throw new Error("Alamat API harus menggunakan HTTPS.");
+      const response = await fetch(endpoint.toString().replace(/\\/$/, ""), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -109,7 +113,10 @@ export default function DownloaderStudio() {
       </header>
 
       <section className="surface mt-8 rounded-3xl p-5 sm:p-8">
-        <label className="block text-sm font-extrabold" htmlFor="media-url">Tautan video atau postingan</label>
+        <label className="block text-sm font-extrabold" htmlFor="cobalt-api">Alamat mesin downloader (Cobalt API)</label>
+        <input id="cobalt-api" type="url" inputMode="url" placeholder="https://api-domain-milikmu.example" value={apiUrl} onChange={e => setApiUrl(e.target.value)} className="mt-3 w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none focus:border-brand" />
+        <p className="mt-2 text-xs leading-5 text-muted">Gunakan alamat instance Cobalt yang kamu host sendiri. Browser perlu diizinkan oleh CORS instance tersebut.</p>
+        <label className="mt-6 block text-sm font-extrabold" htmlFor="media-url">Tautan video atau postingan</label>
         <input id="media-url" type="url" inputMode="url" autoComplete="url" placeholder="https://www.youtube.com/watch?v=…" value={source} onChange={e => setSource(e.target.value)} className="mt-3 w-full rounded-2xl border border-ink/15 bg-white px-4 py-4 text-sm text-ink outline-none focus:border-brand" />
         <p className="mt-2 text-xs leading-5 text-muted">YouTube · TikTok · Instagram · Facebook · X · Pinterest · Reddit, dan layanan lain yang didukung mesin.</p>
 
@@ -155,6 +162,16 @@ export default function DownloaderStudio() {
 
       <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-950">
         <strong>Penggunaan yang bertanggung jawab:</strong> unduh hanya konten milik sendiri, domain publik, atau konten yang pemiliknya mengizinkan. Tidak semua tautan selalu tersedia; dukungan platform dapat berubah. Opsi tanpa watermark hanya berlaku jika mesin sumber menyediakan versi tersebut. Jangan gunakan untuk menghapus watermark atau mengakali akses privat.
+      </section>
+      <section className="surface mt-6 rounded-3xl p-5 sm:p-8">
+        <h2 className="text-lg font-extrabold">Aktifkan mesin downloader</h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
+          <li>Deploy API Cobalt resmi pada server yang mendukung Docker/Node.js.</li>
+          <li>Atur <code>API_URL</code> dan izinkan origin TUNTAS pada konfigurasi CORS instance.</li>
+          <li>Masukkan URL HTTPS API tersebut pada kolom di atas.</li>
+        </ol>
+        <a className="mt-4 inline-flex font-bold text-brand underline" href="https://github.com/imputnet/cobalt" target="_blank" rel="noreferrer">Panduan resmi Cobalt ↗</a>
+        <p className="mt-3 text-xs leading-5 text-muted">Hosting API yang selalu aktif tidak bisa dijamin gratis. TUNTAS sendiri tetap bisa dibuka gratis; biaya dan batas pemrosesan mengikuti penyedia server yang dipilih.</p>
       </section>
       <p className="mt-4 text-xs leading-6 text-muted">Untuk menjaga keamanan, TUNTAS tidak menyimpan tautan atau file unduhan. File diproses oleh layanan downloader yang dikonfigurasi pemilik TUNTAS.</p>
     </main>
