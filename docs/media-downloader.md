@@ -2,17 +2,24 @@
 
 The UI is served at `/tuntas/tools/downloader/` because this project uses Next.js `basePath: /tuntas`.
 
-## Connect a Cobalt API
+## Deploy the free Cobalt API
 
-This repository is a static export hosted on Vercel. It cannot run a Next.js API route or host the Cobalt processing engine itself.
+A Render Blueprint is included at `render.yaml`. It deploys the official Cobalt API container as a free web service in Singapore, with CORS restricted to the TUNTAS production domain.
 
-The downloader page accepts the HTTPS base URL of a Cobalt API instance. The browser sends requests directly to that API. Configure the Cobalt instance with CORS to allow the exact TUNTAS site origin.
+1. Create/sign in to a free Render account.
+2. In Render, choose **New → Blueprint** and connect `omahaksara/tuntas`.
+3. Select the `main` branch (or the branch containing this file) and review the Blueprint.
+4. Confirm creation of the `tuntas-cobalt-api` web service on the Free plan.
+5. After deployment, open the service URL. It should be `https://tuntas-cobalt-api.onrender.com` unless Render reports a name conflict.
+6. Copy the actual HTTPS service URL into the **Alamat mesin downloader** field on the TUNTAS page.
 
-Official project and setup guide:
-- https://github.com/imputnet/cobalt
-- https://github.com/imputnet/cobalt/blob/main/docs/run-an-instance.md
+The official Cobalt container is `ghcr.io/imputnet/cobalt:11`. Its API requires `API_URL`; the Blueprint sets the Render port and restricts CORS to `https://tuntas-nu.vercel.app`.
 
-Cobalt API requires a real server/runtime (Docker or Node.js). Vercel static hosting and Cloudflare Pages do not run this processing engine. Do not use random public API instances. A permanently available free container host is not guaranteed; check provider limits before deploying.
+## Important free-plan limitation
+
+Render Free web services sleep after 15 minutes without incoming traffic and usually need about one minute to wake up. They can restart at any time and share a 750-hour monthly allowance per workspace. Therefore this is a free test/hobby deployment, **not guaranteed always-on production hosting**. The first download after sleep may be delayed. See https://render.com/docs/free.
+
+If the service name is unavailable, update both `API_URL` in Render's environment variables and the URL entered in TUNTAS to match the actual service domain.
 
 ## Features
 
